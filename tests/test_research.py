@@ -330,3 +330,82 @@ def test_quarantine_restores_prior_same_day_readings() -> None:
     assert any(i.get("reason") == "Components exceed total" for i in issues)
     assert history["distributed"][day] == [100 * 10**9, stamp]
     assert history["credit"][day] == [98 * 10**9, stamp]
+
+
+@pytest.fixture
+def source_check(monkeypatch: pytest.MonkeyPatch):
+    import io
+    from urllib.error import HTTPError
+
+    def check(source: dict, html: str | int, excerpt: str = "") -> tuple[list, list]:
+        seen = []
+        monkeypatch.setattr(validate, "errors", [])
+        monkeypatch.setattr(validate, "warnings", [])
+
+        def fetch(req, **kwargs):
+            url = req.full_url
+            seen.append(url)
+            if url == source.get("original_url"):
+                raise TimeoutError("publisher timed out")
+            if isinstance(html, int):
+                raise HTTPError(url, html, "source unavailable", {}, None)
+            return io.BytesIO(html.encode())
+
+        monkeypatch.setattr(validate.urllib.request, "urlopen", fetch)
+        figure = {"id": "example", "source": source["id"], "excerpt": excerpt}
+        validate.check_links(Data({"sources": [source], "figures": [figure]}))
+        assert source["url"] in seen
+        if not validate.errors and source.get("original_url"):
+            assert source["original_url"] in seen
+        return validate.errors, validate.warnings
+
+    return check
+
+
+def test_publication_pages_link_exact_reports(data: Data, source_check) -> None:
+    from html import escape
+
+    source = data.sources["db-tokenization-101"]
+    html = f'<a href="{escape(source["original_url"])}">{source["title"]}</a>'
+    errors, warnings = source_check(source, html)
+    assert not errors and any("timed out" in msg for msg in warnings)
+    assert source_check(source, html.replace("652235", "111111"))[0]
+    assert source_check(source, html.replace(source["title"], "Home"))[0]
+    assert source_check(source, 403)[0]
+
+
+def test_archive_requires_original_link_and_visible_evidence(
+    data: Data, source_check
+) -> None:
+    source = data.sources["mckinsey-beyond-stablecoins"]
+    excerpt = data.figures["mckinsey-stablecoins-2030"]["excerpt"]
+    html = f'<h1>{source["title"]}</h1><a href="{source["original_url"]}">Original</a>'
+    assert not source_check(source, html + f"<p>{excerpt}</p>", excerpt)[0]
+    assert source_check(source, html + f"<script>{excerpt}</script>", excerpt)[0]
+    assert source_check(
+        source, html.replace("mckinsey.com", "example.org") + excerpt, excerpt
+    )[0]
+    assert source_check(source, 410, excerpt)[0]
+
+
+def test_unrelated_broken_sources_still_fail(source_check) -> None:
+    source = {"id": "test", "url": "https://example.org/article"}
+    assert source_check(source, 410)[0]
+    assert source_check(source, 404)[0]
+
+
+def test_verified_reader_routes(data: Data) -> None:
+    from html import unescape
+
+    for key in ("db-tokenization-101", "mckinsey-beyond-stablecoins"):
+        source = data.sources[key]
+        assert source["url"] != source["original_url"]
+        for page in (
+            reader.evidence(data),
+            render.build_sources(data, compute_stats(data)),
+            render.render_sources_md(data, compute_stats(data)),
+        ):
+            assert source["url"] in unescape(page)
+            assert unescape(page).index(source["url"]) < unescape(page).index(
+                source["original_url"]
+            )

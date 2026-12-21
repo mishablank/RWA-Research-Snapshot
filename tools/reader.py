@@ -7,7 +7,7 @@ from email.utils import format_datetime
 from html import escape
 
 from collect import ROOT, URLS
-from rwalib import Data, day_label, fmt_fig, fmt_usd, resolve
+from rwalib import Data, access_label, day_label, fmt_fig, fmt_usd, resolve
 
 NAMES = {
     "distributed": "Transferable assets",
@@ -160,6 +160,10 @@ def evidence(data: Data) -> str:
     for key, f in data.figures.items():
         s = data.sources[f["source"]]
         source = "Secondary coverage" if s["provenance"] == "secondary" else "Publisher"
+        direct = ""
+        if s.get("original_url"):
+            source = access_label(s)
+            direct = f' · <a href="{escape(s["original_url"])}">Publisher original (access varies)</a>'
         dates = [f"Published {f['published']}"]
         if f["horizon"]:
             dates.append(f"Forecast for {f['horizon']}")
@@ -181,7 +185,7 @@ def evidence(data: Data) -> str:
         locator = escape(f.get("locator", "Exact passage not recorded"))
         blocks.append(f'''<details id="claim-{key}" class="claim"><summary>{escape(data.label(f))} · {amount} · {f["horizon"] or f["as_of"] or f["published"]}</summary>
 <p>{escape(f["definition"])}</p><small>{" · ".join(dates)}</small>
-<p>{source} · <a href="{escape(s["url"])}">{escape(s["publisher"])} · {escape(s["title"])}</a></p>
+<p>{escape(source)} · <a href="{escape(s["url"])}">{escape(s["publisher"])} · {escape(s["title"])}</a>{direct}</p>
 <small>{locator}</small> {extra}</details>''')
     return "\n".join(blocks)
 
@@ -217,7 +221,10 @@ def outputs(data: Data, stats: dict, raw: dict) -> dict:
         "figures": data.figures,
         "questions": data.questions,
         "positions": data.d["positions"],
-        "sources": {k: [s["publisher"], s["url"]] for k, s in data.sources.items()},
+        "sources": {
+            k: [s["publisher"], s["url"], access_label(s)]
+            for k, s in data.sources.items()
+        },
         "desks": {k: s["name"] for k, s in data.desks.items()},
     }
     latest = max(history["distributed"])

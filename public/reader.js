@@ -249,7 +249,7 @@
     } else {
       for (const p of data.positions.filter(p=>p.question===q && (desk==='all'||desk===p.desk))) {
         const value=data.questions[q].values.find(x=>x.id===p.value);
-        result(desks[p.desk],value.label+(p.qualifier?' · '+p.qualifier:''),value.description,'Related report ↗',sources[p.source][1]);
+        result(desks[p.desk],value.label+(p.qualifier?' · '+p.qualifier:''),value.description,(sources[p.source][2]||'Related report')+' ↗',sources[p.source][1]);
       }
     }
     byId('count').textContent=results.childElementCount+' results';

@@ -1,6 +1,6 @@
 {
   "$schema": "https://rwaresearch.info/data.schema.json",
-  "schema_version": "2.1.0",
+  "schema_version": "2.2.0",
   "meta": {
     "title": "The State of RWAs – Where the Research Disagrees",
     "site": "https://rwaresearch.info/",
@@ -419,8 +419,10 @@
       "publisher": "Deutsche Bank Research Institute",
       "title": "Asset Tokenization 101: The Next Phase of Financial Infrastructure",
       "published": "2026-09-16",
-      "url": "https://www.dbresearch.com/PROD/IE-PROD/PDFVIEWER.calias?pdfViewerPdfUrl=PROD0000000000652235&rwnode=REPORT",
-      "provenance": "publisher"
+      "url": "https://www.db.com/news/detail/20261018-could-tokenization-become-the-operating-system-of-global-finance?language_id=1",
+      "provenance": "publisher",
+      "original_url": "https://www.dbresearch.com/PROD/IE-PROD/PDFVIEWER.calias?pdfViewerPdfUrl=PROD0000000000652235&rwnode=REPORT",
+      "link_kind": "report_page"
     },
     {
       "id": "securitize-keyrock-400t",
@@ -463,9 +465,11 @@
       "desk": "mckinsey",
       "publisher": "McKinsey",
       "title": "Beyond stablecoins: The emerging architecture of on-chain money",
-      "published": "2026-05",
-      "url": "https://www.mckinsey.com/industries/financial-services/our-insights/beyond-stablecoins-the-emerging-architecture-of-on-chain-money",
-      "provenance": "publisher"
+      "published": "2026-05-21",
+      "url": "https://www.polyfact.com/sources/96f4d31d-a3e2-473f-9fec-0f11e9638cf7",
+      "provenance": "publisher",
+      "original_url": "https://www.mckinsey.com/industries/financial-services/our-insights/beyond-stablecoins-the-emerging-architecture-of-on-chain-money",
+      "link_kind": "archive"
     },
     {
       "id": "pwc-asset-tokenization",
@@ -1033,14 +1037,18 @@
       "point_estimate": null,
       "horizon": 2030,
       "as_of": null,
-      "published": "2026-05",
+      "published": "2026-05-21",
       "scenario": null,
       "status": "current",
       "scope": "all",
       "includes_stablecoins": true,
       "includes_permissioned": null,
       "asset_class": null,
-      "definition": "Stablecoin adoption by 2030"
+      "definition": "McKinsey cites forecasts of stablecoin adoption by 2030 without identifying a model of its own.",
+      "label": "McKinsey · cited forecast",
+      "locator": "The scale gap · opening paragraph",
+      "retrieved": "2026-12-21",
+      "excerpt": "forecasts of $4 trillion in adoption by 2030"
     },
     {
       "id": "binance-equities-2030",

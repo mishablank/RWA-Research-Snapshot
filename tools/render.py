@@ -14,7 +14,7 @@ from html import escape
 from urllib.parse import urlparse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from rwalib import (ROOT, DATA_PATH, SCHEMA_PATH, Data, load_json, fmt_usd, fmt_fig, month_label,
+from rwalib import (ROOT, DATA_PATH, SCHEMA_PATH, Data, access_label, load_json, fmt_usd, fmt_fig, month_label,
                     day_label, published_label, compute_stats, resolve, md_inline, words)
 
 import reader
@@ -35,6 +35,8 @@ NEUTRAL_CLS = "pos-c"   # figure cells with no scope bucket
 
 
 def source_label(s):
+    if s.get("link_kind"):
+        return access_label(s) + " ↗"
     host = urlparse(s["url"]).netloc
     if host.endswith("theblock.co"):
         return "via The Block ↗"
@@ -336,11 +338,16 @@ def build_sources(D, S):
         for s in items:
             n += 1
             gate = " · %s note" % s["access"] if s.get("access") else ""
+            links = (f'<a href="{escape(s["url"])}" target="_blank" rel="noopener noreferrer">'
+                     f'{escape(source_label(s))}</a>')
+            if s.get("original_url"):
+                links = (f'<span class="source-links">{links}'
+                         f'<a href="{escape(s["original_url"])}" target="_blank" rel="noopener noreferrer" '
+                         'title="Access varies by network">Try original ↗</a></span>')
             out.append('      <li><span class="sn">%02d</span><span class="st">%s · <em>%s</em> '
-                       '<span class="sm">· %s%s</span></span>'
-                       '<a href="%s" target="_blank" rel="noopener noreferrer">%s</a></li>'
+                       '<span class="sm">· %s%s</span></span>%s</li>'
                        % (n, escape(s["publisher"]), escape(s["title"]), escape(month_label(s["published"])),
-                          escape(gate), escape(s["url"], quote=True), escape(source_label(s))))
+                          escape(gate), links))
     out.append('    </ol>')
     return "\n    ".join(out)
 
@@ -470,11 +477,12 @@ DATA_CSV_COLUMNS = [
     ("in_chart", "`forecast` or `today` if the figure is plotted in that chart view (`-alt` = the hollow dot)"),
     ("source_id", "Source id (matches `sources[].id`)"),
     ("source_title", "Source report title"),
-    ("source_url", "Link to the report"),
+    ("source_url", "Reader link to the report or verified access page"),
     ("provenance", "Publisher or secondary coverage"),
     ("locator", "Page or section, when recorded"),
     ("retrieved", "Retrieval date, when recorded"),
     ("excerpt", "Short verified excerpt, when available"),
+    ("original_url", "Direct publisher link when source_url points to a report page or archived text"),
 ]
 
 POSITIONS_CSV_COLUMNS = [
@@ -519,6 +527,7 @@ def render_data_csv(D, S):
             "provenance": s["provenance"], "locator": f.get("locator"),
             "retrieved": f.get("retrieved"), "excerpt": f.get("excerpt"),
             "source_id": f["source"], "source_title": s["title"], "source_url": s["url"],
+            "original_url": s.get("original_url"),
         })
     return csv_text(DATA_CSV_COLUMNS, rows)
 
@@ -590,7 +599,7 @@ def render_sources_md(D, S):
     m = D.d["meta"]
     out = ["# Source register", "",
            "The reports this page attributes figures or positions to – %s of the %s cross-read "
-           "in the window (%s). Links go to the publisher's own page or PDF; Standard Chartered's "
+           "in the window (%s). Alternate pages include a link to the original. Standard Chartered's "
            "three research notes are institutional-client only and link to The Block's same-day "
            "coverage instead. %s of the %s reports are archived locally in the research corpus; "
            "the archive is not part of this repo." % (
@@ -603,6 +612,8 @@ def render_sources_md(D, S):
         for s in items:
             n += 1
             gate = " · *%s note, linked via The Block*" % s["access"] if s.get("access") else ""
+            if s.get("original_url"):
+                gate = f' · {access_label(s)} · [Publisher original]({s["original_url"]})'
             out.append("%d. %s – [*%s*](%s) – %s%s" % (n, s["publisher"], s["title"], s["url"],
                                                     month_label(s["published"]), gate))
         out.append("")

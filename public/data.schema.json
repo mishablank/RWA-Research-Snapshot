@@ -92,7 +92,9 @@
         "publisher": {"type": "string", "description": "Publisher credit as printed (may name co-authors)"},
         "title": {"type": "string", "description": "Report title"},
         "published": {"$ref": "#/$defs/isodate", "description": "Publication date or interval"},
-        "url": {"type": "string", "pattern": "^https://", "description": "Publisher page or PDF; secondary coverage for client-only notes"},
+        "url": {"type": "string", "pattern": "^https://", "description": "Reader link to the report, verified access page, archived text or coverage of a client-only note"},
+        "original_url": {"type": "string", "pattern": "^https://", "description": "Direct publisher URL when the reader link uses a verified alternate page"},
+        "link_kind": {"enum": ["report_page", "archive"], "description": "Alternate access through the publisher’s report page or an archived article"},
         "provenance": {"enum": ["publisher", "secondary"], "description": "Publisher document or secondary coverage"},
         "access": {"enum": ["client-only"], "description": "Set when the report itself is not public"}
       }

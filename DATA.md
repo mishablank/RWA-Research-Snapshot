@@ -2,7 +2,7 @@
 
 Generated from [`data.schema.json`](data.schema.json) and the vocabularies in [`data.json`](data.json) by `tools/render.py` – edit those, not this file.
 
-- **Schema version:** 2.1.0 (`schema_version` in data.json; a major bump means a breaking change)
+- **Schema version:** 2.2.0 (`schema_version` in data.json; a major bump means a breaking change)
 - **Currency:** USD. Nominal USD as reported by each source; no inflation or FX adjustment.
 - **Dates:** ISO 8601 – `YYYY-MM-DD`, or `YYYY-MM` when the source gives only a month; `a/b` is an interval.
 - **Caveat:** Figures are reproduced as reported by each source on the date cited; scopes and definitions differ materially between studies and are not directly comparable.
@@ -113,7 +113,9 @@ A report. Every figure cites exactly one.
 | `publisher` | string | ✓ | Publisher credit as printed (may name co-authors) |
 | `title` | string | ✓ | Report title |
 | `published` | `isodate` | ✓ | Publication date or interval |
-| `url` | string | ✓ | Publisher page or PDF; secondary coverage for client-only notes |
+| `url` | string | ✓ | Reader link to the report, verified access page, archived text or coverage of a client-only note |
+| `original_url` | string |  | Direct publisher URL when the reader link uses a verified alternate page |
+| `link_kind` | `report_page` · `archive` |  | Alternate access through the publisher’s report page or an archived article |
 | `provenance` | `publisher` · `secondary` |  | Publisher document or secondary coverage |
 | `access` | `client-only` |  | Set when the report itself is not public |
 
@@ -334,11 +336,12 @@ A dated change – to a desk's numbers or to this page.
 | `in_chart` | `forecast` or `today` if the figure is plotted in that chart view (`-alt` = the hollow dot) |
 | `source_id` | Source id (matches `sources[].id`) |
 | `source_title` | Source report title |
-| `source_url` | Link to the report |
+| `source_url` | Reader link to the report or verified access page |
 | `provenance` | Publisher or secondary coverage |
 | `locator` | Page or section, when recorded |
 | `retrieved` | Retrieval date, when recorded |
 | `excerpt` | Short verified excerpt, when available |
+| `original_url` | Direct publisher link when source_url points to a report page or archived text |
 
 ## `positions.csv` columns
 

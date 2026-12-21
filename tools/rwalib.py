@@ -5,6 +5,7 @@ Stdlib only; Python 3.9+.
 """
 import datetime, json, math, os, re
 from html import escape
+from urllib.parse import urlparse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_PATH = os.path.join(ROOT, "data.json")
@@ -13,6 +14,15 @@ SCHEMA_PATH = os.path.join(ROOT, "data.schema.json")
 MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 WORDS = ("zero one two three four five six seven eight nine ten eleven twelve thirteen "
          "fourteen fifteen sixteen seventeen eighteen nineteen twenty").split()
+
+
+def access_label(source: dict) -> str:
+    if source.get("link_kind") == "archive":
+        host = urlparse(source["url"]).netloc.removeprefix("www.")
+        return f"Via {host}"
+    if source.get("link_kind") == "report_page":
+        return "Report page"
+    return ""
 
 
 def load_json(path):

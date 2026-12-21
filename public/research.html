@@ -381,7 +381,9 @@
   .srcs li{display:flex; gap:14px; align-items:baseline; padding:11px 0;
     border-bottom:1px solid var(--rule); font-size:13.5px; line-height:1.45}
   .srcs .sn{font-size:10px; font-weight:600; letter-spacing:.08em; color:var(--accent); flex:0 0 20px}
-  .srcs .st{color:var(--ink); flex:1}
+  .srcs .st{color:var(--ink); flex:1; min-width:0; overflow-wrap:anywhere}
+  .srcs .source-links{display:grid; gap:8px; text-align:right}
+  .srcs .source-links a:last-child{color:var(--muted); font-size:10px}
   .srcs .st em{font-family:var(--serif); font-style:italic}
   .srcs .sm{color:var(--muted); font-size:12px}
   .srcs a{color:var(--accent); text-decoration:none; font-weight:600; font-size:11px;
@@ -661,7 +663,7 @@
             <td class="desk">McKinsey<small>2026</small></td>
             <td class="c"><a href="index.html#claim-mckinsey-stablecoins-2030" class="cell lbl out sc-all" title="Stablecoin adoption, not tokenized RWA market size – different unit">$4T stablecoin</a></td>
             <td class="c"><span class="cell n" role="img" aria-label="No answer recorded"></span></td>
-            <td class="c"><a href="https://www.mckinsey.com/industries/financial-services/our-insights/beyond-stablecoins-the-emerging-architecture-of-on-chain-money" class="cell lbl pos-a" title="Stablecoins, tokenized bank deposits and central-bank money coexist, each for different uses">Coexist</a></td>
+            <td class="c"><a href="https://www.polyfact.com/sources/96f4d31d-a3e2-473f-9fec-0f11e9638cf7" class="cell lbl pos-a" title="Stablecoins, tokenized bank deposits and central-bank money coexist, each for different uses">Coexist</a></td>
             <td class="c"><span class="cell n" role="img" aria-label="No answer recorded"></span></td>
             <td class="c"><span class="cell n" role="img" aria-label="No answer recorded"></span></td>
             <td class="c"><span class="cell n" role="img" aria-label="No answer recorded"></span></td>
@@ -956,7 +958,7 @@
       <div class="col">
         <div class="who">Banks &amp; consultancies</div>
         <div class="pos">A three-layer coexistence.</div>
-        <p>McKinsey, Deutsche Bank and GFMA frame a stack – stablecoins, tokenized bank deposits and central-bank money side by side, each for different uses. McKinsey models <!-- gen:f_mckinsey-stablecoins-2030 --><a href="index.html#claim-mckinsey-stablecoins-2030">~$4T</a><!-- /gen:f_mckinsey-stablecoins-2030 --> of stablecoin adoption by 2030.</p>
+        <p>McKinsey, Deutsche Bank and GFMA frame a stack – stablecoins, tokenized bank deposits and central-bank money side by side, each for different uses. McKinsey cites forecasts of <!-- gen:f_mckinsey-stablecoins-2030 --><a href="index.html#claim-mckinsey-stablecoins-2030">~$4T</a><!-- /gen:f_mckinsey-stablecoins-2030 --> in stablecoin adoption by 2030.</p>
         <div class="src">McKinsey · Deutsche Bank · GFMA · 2026</div>
       </div>
       <div class="col">
@@ -1132,7 +1134,7 @@
     <div class="runhead"><span>Appendix · where the numbers come from</span><span class="count">Sources</span></div>
     <div class="eyebrow">The register</div>
     <h2 class="wide">The reports behind the numbers<span class="dot">.</span><a class="hanchor" href="#sources" aria-label="Link to this section">#</a></h2>
-    <p class="dek"><!-- gen:s_reports_read -->70<!-- /gen:s_reports_read --> reports were cross-read in the window; the <!-- gen:s_sources_n -->32<!-- /gen:s_sources_n --> below are the ones this page attributes figures or positions to. Every link goes to the publisher's own page or PDF – except Standard Chartered's three research notes, which are institutional-client only and link to The Block's same-day coverage instead. Three entries are dashboard readings rather than reports, each dated to the day it was read.</p>
+    <p class="dek"><!-- gen:s_reports_read -->70<!-- /gen:s_reports_read --> reports were cross-read in the window; the <!-- gen:s_sources_n -->32<!-- /gen:s_sources_n --> below are the ones this page attributes figures or positions to. Deutsche Bank’s report page and Polyfact’s copy of the McKinsey article provide alternate access when the publisher originals fail to load. Standard Chartered’s three client-only notes link to The Block’s same-day coverage. Three entries are dashboard readings rather than reports, each dated to the day it was read.</p>
     <p class="datasets">The dataset behind this page: <a href="data.json">data.json</a> · <a href="data.csv">data.csv</a> · <a href="positions.csv">positions.csv</a> · <a href="data.schema.json">data.schema.json</a> – every figure, position, revision and source on this page, machine-readable, one row per figure with its horizon, as-of date, unit and scope. <code>data.json</code> is canonical: the chart, the tables, the matrix, the headline numbers and both CSVs are generated from it. Field-by-field definitions: <a href="https://github.com/mishablank/RWA-Research-Snapshot/blob/main/DATA.md" target="_blank" rel="noopener noreferrer">data dictionary ↗</a>.</p>
     <!-- gen:sources -->
 <ol class="srcs">
@@ -1146,14 +1148,14 @@
           <li><span class="sn">07</span><span class="st">Morgan Stanley × Oliver Wyman · <em>Digital Rails, Real Economics: Digital Assets and the Future of Wholesale Banking</em> <span class="sm">· May 2026</span></span><a href="https://www.oliverwyman.com/our-expertise/insights/2026/may/digital-assets-future-wholesale-banking.html" target="_blank" rel="noopener noreferrer">Report ↗</a></li>
           <li><span class="sn">08</span><span class="st">Morgan Stanley × Oliver Wyman · <em>Breaking from the Pack: The Race for Above-Market Growth</em> <span class="sm">· Sep 2026</span></span><a href="https://www.oliverwyman.com/our-expertise/insights/2026/sep/asset-wealth-management-trends-shaping-growth-to-2030.html" target="_blank" rel="noopener noreferrer">Report ↗</a></li>
           <li><span class="sn">09</span><span class="st">Deutsche Bank · <em>Digital Money: a perspective on stablecoins, tokenised deposits and CBDCs</em> <span class="sm">· May 2026</span></span><a href="https://flow.db.com/publications/flow-white-papers-and-guides/digital-money-a-perspective-on-stablecoins-tokenised-deposits-and-cbdcs" target="_blank" rel="noopener noreferrer">Report ↗</a></li>
-          <li><span class="sn">10</span><span class="st">Deutsche Bank Research Institute · <em>Asset Tokenization 101: The Next Phase of Financial Infrastructure</em> <span class="sm">· Sep 2026</span></span><a href="https://www.dbresearch.com/PROD/IE-PROD/PDFVIEWER.calias?pdfViewerPdfUrl=PROD0000000000652235&amp;rwnode=REPORT" target="_blank" rel="noopener noreferrer">Report ↗</a></li>
+          <li><span class="sn">10</span><span class="st">Deutsche Bank Research Institute · <em>Asset Tokenization 101: The Next Phase of Financial Infrastructure</em> <span class="sm">· Sep 2026</span></span><span class="source-links"><a href="https://www.db.com/news/detail/20261018-could-tokenization-become-the-operating-system-of-global-finance?language_id=1" target="_blank" rel="noopener noreferrer">Report page ↗</a><a href="https://www.dbresearch.com/PROD/IE-PROD/PDFVIEWER.calias?pdfViewerPdfUrl=PROD0000000000652235&amp;rwnode=REPORT" target="_blank" rel="noopener noreferrer" title="Access varies by network">Try original ↗</a></span></li>
           <li class="src-grp" role="presentation">Managers &amp; issuers</li>
           <li><span class="sn">11</span><span class="st">Securitize × Keyrock · <em>The $400T Future of Tokenised Assets</em> <span class="sm">· Apr 2026</span></span><a href="https://keyrock.com/the-400t-future-of-tokenised-assets/" target="_blank" rel="noopener noreferrer">Report ↗</a></li>
           <li><span class="sn">12</span><span class="st">21Shares · <em>State of Crypto – Market Outlook 2026, Mid-Year Update</em> <span class="sm">· Jun 2026</span></span><a href="https://cdn.21shares.com/uploads/current-documents/reports/21shares_State-of-crypto-17_Mid-year-check-in.pdf" target="_blank" rel="noopener noreferrer">PDF ↗</a></li>
           <li><span class="sn">13</span><span class="st">Grayscale Research · <em>Investing in the Tokenization Megatrend</em> <span class="sm">· Apr 2026</span></span><a href="https://research.grayscale.com/reports/investing-in-the-tokenization-megatrend" target="_blank" rel="noopener noreferrer">Report ↗</a></li>
           <li class="src-grp" role="presentation">Consultancies</li>
           <li><span class="sn">14</span><span class="st">BCG · <em>Global Asset Management Report 2026</em> <span class="sm">· Apr 2026</span></span><a href="https://www.bcg.com/publications/2026/an-imperative-for-growth-and-the-new-economics-of-asset-management" target="_blank" rel="noopener noreferrer">Report ↗</a></li>
-          <li><span class="sn">15</span><span class="st">McKinsey · <em>Beyond stablecoins: The emerging architecture of on-chain money</em> <span class="sm">· May 2026</span></span><a href="https://www.mckinsey.com/industries/financial-services/our-insights/beyond-stablecoins-the-emerging-architecture-of-on-chain-money" target="_blank" rel="noopener noreferrer">Report ↗</a></li>
+          <li><span class="sn">15</span><span class="st">McKinsey · <em>Beyond stablecoins: The emerging architecture of on-chain money</em> <span class="sm">· May 2026</span></span><span class="source-links"><a href="https://www.polyfact.com/sources/96f4d31d-a3e2-473f-9fec-0f11e9638cf7" target="_blank" rel="noopener noreferrer">Via polyfact.com ↗</a><a href="https://www.mckinsey.com/industries/financial-services/our-insights/beyond-stablecoins-the-emerging-architecture-of-on-chain-money" target="_blank" rel="noopener noreferrer" title="Access varies by network">Try original ↗</a></span></li>
           <li><span class="sn">16</span><span class="st">PwC · <em>Asset tokenization for asset managers: Trends, risks and opportunities</em> <span class="sm">· Jun 2026</span></span><a href="https://www.pwc.com/us/en/industries/financial-services/library/tokenizing-assets.html" target="_blank" rel="noopener noreferrer">Report ↗</a></li>
           <li class="src-grp" role="presentation">Crypto research &amp; trackers</li>
           <li><span class="sn">17</span><span class="st">Binance Research · <em>Tokenization&#x27;s Trillion-Dollar Runway</em> <span class="sm">· May 2026</span></span><a href="https://www.binance.com/research/analysis/tokenization-trillion-dollar-runway" target="_blank" rel="noopener noreferrer">Report ↗</a></li>

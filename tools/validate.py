@@ -11,11 +11,13 @@ Stdlib only; Python 3.11+.
 """
 import os, re, sys, urllib.error, urllib.request
 from concurrent.futures import ThreadPoolExecutor
+from http.client import HTTPException, HTTPResponse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from rwalib import (ROOT, DATA_PATH, SCHEMA_PATH, Data, load_json, parse_date, compute_stats,
                     iter_copy_strings, PH_RE, fmt_usd)
 
+from collect import VisibleText
 from reader import score
 
 # Multiples quoted as reported by a source rather than computed from the data.
@@ -108,6 +110,8 @@ def check_integrity(D):
     for s in d["sources"]:
         where = label_for("sources", s["id"])
         ref("desks", s["desk"], where)
+        if ("original_url" in s) != ("link_kind" in s) or s.get("original_url") == s["url"]:
+            err(f"{where}: alternate access needs a distinct publisher URL and link kind")
         if s.get("provenance") != ("secondary" if s.get("access") else "publisher"):
             err(f"{where}: missing or conflicting source type")
         a, b = parse_date(s["published"])
@@ -393,22 +397,58 @@ def check_claims(D, S):
 
 # ---------- links (weekly) ----------
 
-def check_links(D):
-    ua = "Mozilla/5.0 (compatible; rwaresearch-linkcheck/1.0; +https://rwaresearch.info/)"
-    def check(s: dict) -> None:
-        req = urllib.request.Request(s["url"], headers={"User-Agent": ua})
-        try:
-            with urllib.request.urlopen(req, timeout=30) as r:
-                code = r.status
-        except urllib.error.HTTPError as e:
-            code = e.code
-        except Exception as e:
-            err("sources[%s]: %s unreachable (%s)" % (s["id"], s["url"], getattr(e, "reason", e))); return
-        if code in (401, 403, 429):
-            warn("sources[%s]: HTTP %d (bot-blocked?) %s – check by hand" % (s["id"], code, s["url"]))
-        elif code >= 400:
-            err("sources[%s]: HTTP %d %s" % (s["id"], code, s["url"]))
+class SourcePage(VisibleText):
+    def __init__(self) -> None:
+        super().__init__()
+        self.links = set()
 
+    def handle_starttag(self, tag: str, attrs: list) -> None:
+        super().handle_starttag(tag, attrs)
+        if tag == "a" and not self.hidden:
+            self.links.add(dict(attrs).get("href"))
+
+
+def verify_access_page(source: dict, raw: bytes, figures: list) -> None:
+    page = SourcePage()
+    page.feed(raw.decode("utf-8", errors="replace"))
+    page.close()
+    text = " ".join(" ".join(page.parts).split()).casefold()
+    if source["original_url"] not in page.links or source["title"].casefold() not in text:
+        raise ValueError("missing report title or original publisher link")
+    if source["link_kind"] == "archive":
+        excerpts = [f["excerpt"] for f in figures if f["source"] == source["id"] and f.get("excerpt")]
+        if not excerpts or any(" ".join(q.split()).casefold() not in text for q in excerpts):
+            raise ValueError("missing quoted evidence in archived text")
+
+
+def check_links(D: Data) -> None:
+    ua = "Mozilla/5.0 (compatible; rwaresearch-linkcheck/1.0; +https://rwaresearch.info/)"
+
+    def request(url: str, timeout: int) -> HTTPResponse:
+        return urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": ua}), timeout=timeout)
+
+    def check(s: dict) -> None:
+        where = label_for("sources", s["id"])
+        try:
+            with request(s["url"], 30) as response:
+                if "original_url" in s:
+                    verify_access_page(s, response.read(4_000_000), D.d["figures"])
+        except urllib.error.HTTPError as exc:
+            if exc.code in (401, 403, 429) and "original_url" not in s:
+                warn(f"{where}: HTTP {exc.code} (bot-blocked?) {s['url']} – check by hand")
+            else:
+                err(f"{where}: HTTP {exc.code} {s['url']}")
+            return
+        except (HTTPException, OSError, ValueError) as exc:
+            err(f"{where}: {s['url']} failed ({exc})")
+            return
+
+        if "original_url" in s:
+            try:
+                with request(s["original_url"], 15):
+                    pass
+            except (HTTPException, OSError) as exc:
+                warn(f"{where}: verified {s['url']} but direct publisher URL {s['original_url']} failed ({exc})")
 
     with ThreadPoolExecutor(max_workers=6) as pool:
         list(pool.map(check, D.d["sources"]))

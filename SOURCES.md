@@ -1,6 +1,6 @@
 # Source register
 
-The reports this page attributes figures or positions to – 32 of the 70 cross-read in the window (29 Mar – 26 Nov 2026). Links go to the publisher's own page or PDF; Standard Chartered's three research notes are institutional-client only and link to The Block's same-day coverage instead. 50 of the 70 reports are archived locally in the research corpus; the archive is not part of this repo.
+The reports this page attributes figures or positions to – 32 of the 70 cross-read in the window (29 Mar – 26 Nov 2026). Alternate pages include a link to the original. Standard Chartered's three research notes are institutional-client only and link to The Block's same-day coverage instead. 50 of the 70 reports are archived locally in the research corpus; the archive is not part of this repo.
 
 Generated from [`data.json`](data.json) by `tools/render.py` – edit there, not here.
 
@@ -15,7 +15,7 @@ Generated from [`data.json`](data.json) by `tools/render.py` – edit there, not
 7. Morgan Stanley × Oliver Wyman – [*Digital Rails, Real Economics: Digital Assets and the Future of Wholesale Banking*](https://www.oliverwyman.com/our-expertise/insights/2026/may/digital-assets-future-wholesale-banking.html) – May 2026
 8. Morgan Stanley × Oliver Wyman – [*Breaking from the Pack: The Race for Above-Market Growth*](https://www.oliverwyman.com/our-expertise/insights/2026/sep/asset-wealth-management-trends-shaping-growth-to-2030.html) – Sep 2026
 9. Deutsche Bank – [*Digital Money: a perspective on stablecoins, tokenised deposits and CBDCs*](https://flow.db.com/publications/flow-white-papers-and-guides/digital-money-a-perspective-on-stablecoins-tokenised-deposits-and-cbdcs) – May 2026
-10. Deutsche Bank Research Institute – [*Asset Tokenization 101: The Next Phase of Financial Infrastructure*](https://www.dbresearch.com/PROD/IE-PROD/PDFVIEWER.calias?pdfViewerPdfUrl=PROD0000000000652235&rwnode=REPORT) – Sep 2026
+10. Deutsche Bank Research Institute – [*Asset Tokenization 101: The Next Phase of Financial Infrastructure*](https://www.db.com/news/detail/20261018-could-tokenization-become-the-operating-system-of-global-finance?language_id=1) – Sep 2026 · Report page · [Publisher original](https://www.dbresearch.com/PROD/IE-PROD/PDFVIEWER.calias?pdfViewerPdfUrl=PROD0000000000652235&rwnode=REPORT)
 
 ## Managers & issuers
 
@@ -26,7 +26,7 @@ Generated from [`data.json`](data.json) by `tools/render.py` – edit there, not
 ## Consultancies
 
 14. BCG – [*Global Asset Management Report 2026*](https://www.bcg.com/publications/2026/an-imperative-for-growth-and-the-new-economics-of-asset-management) – Apr 2026
-15. McKinsey – [*Beyond stablecoins: The emerging architecture of on-chain money*](https://www.mckinsey.com/industries/financial-services/our-insights/beyond-stablecoins-the-emerging-architecture-of-on-chain-money) – May 2026
+15. McKinsey – [*Beyond stablecoins: The emerging architecture of on-chain money*](https://www.polyfact.com/sources/96f4d31d-a3e2-473f-9fec-0f11e9638cf7) – May 2026 · Via polyfact.com · [Publisher original](https://www.mckinsey.com/industries/financial-services/our-insights/beyond-stablecoins-the-emerging-architecture-of-on-chain-money)
 16. PwC – [*Asset tokenization for asset managers: Trends, risks and opportunities*](https://www.pwc.com/us/en/industries/financial-services/library/tokenizing-assets.html) – Jun 2026
 
 ## Crypto research & trackers

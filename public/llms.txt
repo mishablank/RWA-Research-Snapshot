@@ -5,7 +5,7 @@
 The linked data is an editorial snapshot. See observations.json for newer observations. Read the research edition at https://rwaresearch.info/research.html.
 
 ## Data
-- [data.json](https://rwaresearch.info/data.json): canonical dataset (schema v2.1.0) - one record per figure with horizon, as-of date, unit and scope; desk positions with defined vocabularies; revisions; sources. The page is generated from it
+- [data.json](https://rwaresearch.info/data.json): canonical dataset (schema v2.2.0) - one record per figure with horizon, as-of date, unit and scope; desk positions with defined vocabularies; revisions; sources. The page is generated from it
 - [data.schema.json](https://rwaresearch.info/data.schema.json): JSON Schema for data.json
 - [data.csv](https://rwaresearch.info/data.csv): every figure, one row each (53 rows)
 - [positions.csv](https://rwaresearch.info/positions.csv): the 22-desk x 6-question position matrix, one row per cell

@@ -51,7 +51,7 @@ The discovery tool checks BIS, SEC, FSB and Pantera feeds. It reads up to ten ma
 2. Add the approved source to `data.json` with its publisher, stable ID, URL and provenance. Record secondary coverage explicitly. Extend the editorial window and metadata when publishing a new edition.
 3. Add a figure with the source ID, definition, retrieval date, locator and a short verified excerpt when available. A view can use `{fig:ID}` and `{stat:NAME}`. Insert article figures using paired `<!-- gen:f_ID -->` and `<!-- /gen:f_ID -->` markers. The renderer turns these into links to individual evidence records. Older records without a saved passage are labeled.
 4. Update the relevant views, tables, matrix and revisions. For stances supply a specific source from the same desk. For changed projections preserve the original as superseded, set `superseded_by` and keep both records. Mark the candidate reviewed locally. Review state is separate from editorial approval.
-5. Run validation, generation and tests. Run `python tools/validate.py --links` for the optional concurrent source check. A network failure can require checking the publisher in a browser.
+5. Run validation, generation and tests. Run `python tools/validate.py --links` for the optional concurrent source check. For a publisher report page or archive, set `link_kind`, place the verified reader destination in `url` and retain the direct publisher link in `original_url`. The checker requires the report title and a link back to the exact original. Archived text must include the saved excerpts. A failed alternate page blocks the check. If the verified page passes but the direct publisher request fails, the checker reports a warning. Check publisher restrictions in a browser.
 
 ## Forecasts and comparisons
 
