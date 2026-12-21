@@ -1,6 +1,6 @@
 {
   "$schema": "https://rwaresearch.info/data.schema.json",
-  "schema_version": "2.0.0",
+  "schema_version": "2.1.0",
   "meta": {
     "title": "The State of RWAs – Where the Research Disagrees",
     "site": "https://rwaresearch.info/",
@@ -51,6 +51,16 @@
       "id": "all",
       "label": "All-in – incl. stablecoins / settlement layer",
       "description": "Everything on-chain including stablecoins and settlement positions."
+    },
+    {
+      "id": "represented",
+      "label": "Records only",
+      "description": "No on-chain transfer."
+    },
+    {
+      "id": "permissioned",
+      "label": "Public and private",
+      "description": "Includes permissioned networks."
     }
   ],
   "metrics": [
@@ -89,6 +99,12 @@
       "label": "On-chain settlement volume (monthly flow)",
       "short": "monthly volume",
       "unit_note": "A monthly flow, not a stock of assets – different unit"
+    },
+    {
+      "id": "defi_deployed",
+      "label": "Tokenized and crypto-native assets deployed in DeFi",
+      "short": "DeFi only",
+      "unit_note": "Includes crypto-native assets deployed in DeFi. Outside the RWA market total."
     }
   ],
   "desk_groups": [
@@ -319,7 +335,8 @@
       "publisher": "Citi (Citi Institute)",
       "title": "Tokenization 2030: Wall Street On-Chain",
       "published": "2026-06",
-      "url": "https://www.citigroup.com/global/insights/tokenization-2030"
+      "url": "https://www.citigroup.com/global/insights/tokenization-2030",
+      "provenance": "publisher"
     },
     {
       "id": "sc-tokenization-defi",
@@ -328,7 +345,8 @@
       "title": "Digital-assets research – ~$4T tokenized by 2028",
       "published": "2026-05-26",
       "url": "https://www.theblock.co/post/401635/standard-chartered-projects-4t-in-tokenized-assets-by-end-2028-with-defi-protocols-primary-beneficiaries",
-      "access": "client-only"
+      "access": "client-only",
+      "provenance": "secondary"
     },
     {
       "id": "sc-owning-rails",
@@ -337,7 +355,8 @@
       "title": "Chainlink: Owning the rails",
       "published": "2026-08-10",
       "url": "https://www.theblock.co/news/defi/2026-08-10-standard-chartered-chainlink-tokenization-411252",
-      "access": "client-only"
+      "access": "client-only",
+      "provenance": "secondary"
     },
     {
       "id": "sc-stablecoin-2030",
@@ -346,7 +365,8 @@
       "title": "Stablecoin research note – $2T target moved from 2028 to 2030",
       "published": "2026-10-14",
       "url": "https://www.theblock.co/news/web3/2026-10-14-standard-chartered-stablecoin-market-report-418578",
-      "access": "client-only"
+      "access": "client-only",
+      "provenance": "secondary"
     },
     {
       "id": "sc-nonusd-stablecoins",
@@ -354,7 +374,8 @@
       "publisher": "Standard Chartered × Zodia Markets",
       "title": "Beyond Concentration: Where Non-USD Stablecoins Can Scale",
       "published": "2026-04",
-      "url": "https://www.sc.com/en/uploads/sites/66/content/docs/where-local-currency-stablecoins-can-scale-report-sc.pdf"
+      "url": "https://www.sc.com/en/uploads/sites/66/content/docs/where-local-currency-stablecoins-can-scale-report-sc.pdf",
+      "provenance": "publisher"
     },
     {
       "id": "jpm-payments-outlook",
@@ -362,7 +383,8 @@
       "publisher": "J.P. Morgan",
       "title": "Payments Outlook 2026: Five Shifts Powering Payments",
       "published": "2026-04",
-      "url": "https://www.jpmorgan.com/insights/payments/trends-innovation/payments-outlook-trends-2026"
+      "url": "https://www.jpmorgan.com/insights/payments/trends-innovation/payments-outlook-trends-2026",
+      "provenance": "publisher"
     },
     {
       "id": "msow-digital-rails",
@@ -370,7 +392,8 @@
       "publisher": "Morgan Stanley × Oliver Wyman",
       "title": "Digital Rails, Real Economics: Digital Assets and the Future of Wholesale Banking",
       "published": "2026-05",
-      "url": "https://www.oliverwyman.com/our-expertise/insights/2026/may/digital-assets-future-wholesale-banking.html"
+      "url": "https://www.oliverwyman.com/our-expertise/insights/2026/may/digital-assets-future-wholesale-banking.html",
+      "provenance": "publisher"
     },
     {
       "id": "msow-breaking-pack",
@@ -378,7 +401,8 @@
       "publisher": "Morgan Stanley × Oliver Wyman",
       "title": "Breaking from the Pack: The Race for Above-Market Growth",
       "published": "2026-09",
-      "url": "https://www.oliverwyman.com/our-expertise/insights/2026/sep/asset-wealth-management-trends-shaping-growth-to-2030.html"
+      "url": "https://www.oliverwyman.com/our-expertise/insights/2026/sep/asset-wealth-management-trends-shaping-growth-to-2030.html",
+      "provenance": "publisher"
     },
     {
       "id": "db-digital-money",
@@ -386,15 +410,17 @@
       "publisher": "Deutsche Bank",
       "title": "Digital Money: a perspective on stablecoins, tokenised deposits and CBDCs",
       "published": "2026-05",
-      "url": "https://flow.db.com/publications/flow-white-papers-and-guides/digital-money-a-perspective-on-stablecoins-tokenised-deposits-and-cbdcs"
+      "url": "https://flow.db.com/publications/flow-white-papers-and-guides/digital-money-a-perspective-on-stablecoins-tokenised-deposits-and-cbdcs",
+      "provenance": "publisher"
     },
     {
       "id": "db-tokenization-101",
       "desk": "deutsche-bank",
       "publisher": "Deutsche Bank Research Institute",
       "title": "Asset Tokenization 101: The Next Phase of Financial Infrastructure",
-      "published": "2026-09",
-      "url": "https://www.dbresearch.com/PROD/IE-PROD/PROD0000000000652235.pdf"
+      "published": "2026-09-16",
+      "url": "https://www.dbresearch.com/PROD/IE-PROD/PDFVIEWER.calias?pdfViewerPdfUrl=PROD0000000000652235&rwnode=REPORT",
+      "provenance": "publisher"
     },
     {
       "id": "securitize-keyrock-400t",
@@ -402,7 +428,8 @@
       "publisher": "Securitize × Keyrock",
       "title": "The $400T Future of Tokenised Assets",
       "published": "2026-04",
-      "url": "https://keyrock.com/the-400t-future-of-tokenised-assets/"
+      "url": "https://keyrock.com/the-400t-future-of-tokenised-assets/",
+      "provenance": "publisher"
     },
     {
       "id": "21shares-midyear",
@@ -410,7 +437,8 @@
       "publisher": "21Shares",
       "title": "State of Crypto – Market Outlook 2026, Mid-Year Update",
       "published": "2026-06",
-      "url": "https://cdn.21shares.com/uploads/current-documents/reports/21shares_State-of-crypto-17_Mid-year-check-in.pdf"
+      "url": "https://cdn.21shares.com/uploads/current-documents/reports/21shares_State-of-crypto-17_Mid-year-check-in.pdf",
+      "provenance": "publisher"
     },
     {
       "id": "grayscale-megatrend",
@@ -418,7 +446,8 @@
       "publisher": "Grayscale Research",
       "title": "Investing in the Tokenization Megatrend",
       "published": "2026-04",
-      "url": "https://research.grayscale.com/reports/investing-in-the-tokenization-megatrend"
+      "url": "https://research.grayscale.com/reports/investing-in-the-tokenization-megatrend",
+      "provenance": "publisher"
     },
     {
       "id": "bcg-gam-2026",
@@ -426,7 +455,8 @@
       "publisher": "BCG",
       "title": "Global Asset Management Report 2026",
       "published": "2026-04",
-      "url": "https://www.bcg.com/publications/2026/an-imperative-for-growth-and-the-new-economics-of-asset-management"
+      "url": "https://www.bcg.com/publications/2026/an-imperative-for-growth-and-the-new-economics-of-asset-management",
+      "provenance": "publisher"
     },
     {
       "id": "mckinsey-beyond-stablecoins",
@@ -434,7 +464,8 @@
       "publisher": "McKinsey",
       "title": "Beyond stablecoins: The emerging architecture of on-chain money",
       "published": "2026-05",
-      "url": "https://www.mckinsey.com/industries/financial-services/our-insights/beyond-stablecoins-the-emerging-architecture-of-on-chain-money"
+      "url": "https://www.mckinsey.com/industries/financial-services/our-insights/beyond-stablecoins-the-emerging-architecture-of-on-chain-money",
+      "provenance": "publisher"
     },
     {
       "id": "pwc-asset-tokenization",
@@ -442,7 +473,8 @@
       "publisher": "PwC",
       "title": "Asset tokenization for asset managers: Trends, risks and opportunities",
       "published": "2026-06",
-      "url": "https://www.pwc.com/us/en/industries/financial-services/library/tokenizing-assets.html"
+      "url": "https://www.pwc.com/us/en/industries/financial-services/library/tokenizing-assets.html",
+      "provenance": "publisher"
     },
     {
       "id": "binance-runway",
@@ -450,7 +482,8 @@
       "publisher": "Binance Research",
       "title": "Tokenization's Trillion-Dollar Runway",
       "published": "2026-05-15",
-      "url": "https://www.binance.com/research/analysis/tokenization-trillion-dollar-runway"
+      "url": "https://www.binance.com/research/analysis/tokenization-trillion-dollar-runway",
+      "provenance": "publisher"
     },
     {
       "id": "binance-hy2026",
@@ -458,7 +491,8 @@
       "publisher": "Binance Research",
       "title": "Half-Year 2026: On-Chain Markets",
       "published": "2026-07-30",
-      "url": "https://www.binance.com/en/research/analysis/half-year-2026-onchain-markets"
+      "url": "https://www.binance.com/en/research/analysis/half-year-2026-onchain-markets",
+      "provenance": "publisher"
     },
     {
       "id": "pantera-tokenization-q1",
@@ -466,7 +500,8 @@
       "publisher": "Pantera Capital",
       "title": "The State of Tokenization: Q1 2026",
       "published": "2026-05",
-      "url": "https://panteracapital.com/article/the-state-of-tokenization-q1-2026-report/"
+      "url": "https://panteracapital.com/article/the-state-of-tokenization-q1-2026-report/",
+      "provenance": "publisher"
     },
     {
       "id": "pantera-tokenization-sep",
@@ -474,7 +509,8 @@
       "publisher": "Pantera Capital",
       "title": "State of Tokenization: September 2026 Report",
       "published": "2026-09",
-      "url": "https://panteracapital.com/state-of-tokenization-september-2026-pdf/"
+      "url": "https://panteracapital.com/state-of-tokenization-september-2026-pdf/",
+      "provenance": "publisher"
     },
     {
       "id": "beincrypto-rwaxyz-2026",
@@ -482,7 +518,8 @@
       "publisher": "BeInCrypto × RWA.xyz",
       "title": "The Real State of Tokenization 2026",
       "published": "2026-04/2026-06",
-      "url": "https://research.beincrypto.com/tokenization-2026-report-first-edition/"
+      "url": "https://research.beincrypto.com/tokenization-2026-report-first-edition/",
+      "provenance": "publisher"
     },
     {
       "id": "defillama-rwafi-q1",
@@ -490,7 +527,8 @@
       "publisher": "DefiLlama (DL Research)",
       "title": "The State of RWAfi: Q1 2026",
       "published": "2026-04",
-      "url": "https://defillama.com/research/report/the-state-of-rwafi-q1-2026-report"
+      "url": "https://defillama.com/research/report/the-state-of-rwafi-q1-2026-report",
+      "provenance": "publisher"
     },
     {
       "id": "coingecko-rwa-2026",
@@ -498,7 +536,8 @@
       "publisher": "CoinGecko",
       "title": "RWA Report 2026",
       "published": "2026-05",
-      "url": "https://www.coingecko.com/research/publications/rwa-report-2026"
+      "url": "https://www.coingecko.com/research/publications/rwa-report-2026",
+      "provenance": "publisher"
     },
     {
       "id": "defillama-rwa-dashboard",
@@ -506,7 +545,8 @@
       "publisher": "DefiLlama",
       "title": "RWA dashboard – reading of 26 Nov 2026",
       "published": "2026-11-26",
-      "url": "https://defillama.com/rwa"
+      "url": "https://defillama.com/rwa",
+      "provenance": "publisher"
     },
     {
       "id": "defillama-stablecoins",
@@ -514,7 +554,8 @@
       "publisher": "DefiLlama",
       "title": "Stablecoins dashboard – total circulating supply, reading of 26 Nov 2026",
       "published": "2026-11-26",
-      "url": "https://defillama.com/stablecoins"
+      "url": "https://defillama.com/stablecoins",
+      "provenance": "publisher"
     },
     {
       "id": "rwaxyz-dashboard",
@@ -522,7 +563,8 @@
       "publisher": "RWA.xyz",
       "title": "RWA.xyz dashboard – reading of 26 Nov 2026",
       "published": "2026-11-26",
-      "url": "https://app.rwa.xyz/"
+      "url": "https://app.rwa.xyz/",
+      "provenance": "publisher"
     },
     {
       "id": "block-rwa-2026",
@@ -530,7 +572,8 @@
       "publisher": "The Block Research (commissioned by Binance)",
       "title": "RWA Tokenization in 2026: Tokenized Stocks Drive the Next Phase",
       "published": "2026-10-05",
-      "url": "https://www.theblock.co/research/tokenization/rwa-tokenization-2026-tokenized-stocks-drive-next-phase-417702"
+      "url": "https://www.theblock.co/research/tokenization/rwa-tokenization-2026-tokenized-stocks-drive-next-phase-417702",
+      "provenance": "publisher"
     },
     {
       "id": "bis-aer-2026-ch3",
@@ -538,7 +581,8 @@
       "publisher": "BIS",
       "title": "Anchoring trust in money: innovation beyond stablecoins – Annual Economic Report 2026, Ch. III",
       "published": "2026-06",
-      "url": "https://www.bis.org/publ/arpdf/ar2026e3.htm"
+      "url": "https://www.bis.org/publ/arpdf/ar2026e3.htm",
+      "provenance": "publisher"
     },
     {
       "id": "imf-tokenized-finance",
@@ -546,7 +590,8 @@
       "publisher": "IMF",
       "title": "Tokenized Finance – IMF Notes 2026/001",
       "published": "2026-04",
-      "url": "https://www.imf.org/en/publications/imf-notes/issues/2026/04/01/tokenized-finance-574921"
+      "url": "https://www.imf.org/en/publications/imf-notes/issues/2026/04/01/tokenized-finance-574921",
+      "provenance": "publisher"
     },
     {
       "id": "imf-gfsr-oct-2026",
@@ -554,7 +599,8 @@
       "publisher": "IMF",
       "title": "Scaling Tokenization: New Efficiencies, New Vulnerabilities – Global Financial Stability Report, October 2026, Ch. 3",
       "published": "2026-10-13",
-      "url": "https://www.imf.org/en/publications/gfsr/issues/2026/10/13/global-financial-stability-report-october-2026"
+      "url": "https://www.imf.org/en/publications/gfsr/issues/2026/10/13/global-financial-stability-report-october-2026",
+      "provenance": "publisher"
     },
     {
       "id": "iosco-tokenization-2026",
@@ -562,7 +608,8 @@
       "publisher": "IOSCO",
       "title": "Tokenization of Financial Assets: 2026 Monitoring Report",
       "published": "2026-11",
-      "url": "https://www.iosco.org/library/pubdocs/pdf/IOSCOPD832.pdf"
+      "url": "https://www.iosco.org/library/pubdocs/pdf/IOSCOPD832.pdf",
+      "provenance": "publisher"
     },
     {
       "id": "gfma-digital-money",
@@ -570,7 +617,8 @@
       "publisher": "GFMA",
       "title": "The Role of Digital Money in Capital Markets",
       "published": "2026-04",
-      "url": "https://www.gfma.org/policies-resources/gfma-publishes-report-on-the-role-of-digital-money-in-capital-markets/"
+      "url": "https://www.gfma.org/policies-resources/gfma-publishes-report-on-the-role-of-digital-money-in-capital-markets/",
+      "provenance": "publisher"
     }
   ],
   "figures": [
@@ -592,7 +640,10 @@
       "includes_stablecoins": false,
       "includes_permissioned": null,
       "asset_class": null,
-      "definition": "Distributed RWAs, 5 asset classes (ex-stablecoins)"
+      "definition": "Distributed RWAs, 5 asset classes (ex-stablecoins)",
+      "retrieved": "2026-12-21",
+      "locator": "Base case · transferable RWA market",
+      "excerpt": "from $27 billion to $400 billion by 2030"
     },
     {
       "id": "binance-2030-may",
@@ -650,14 +701,17 @@
       "point_estimate": false,
       "horizon": 2030,
       "as_of": null,
-      "published": "2026-09",
-      "scenario": "base",
+      "published": "2026-09-16",
+      "scenario": null,
       "status": "current",
       "scope": "narrow",
       "includes_stablecoins": false,
       "includes_permissioned": null,
       "asset_class": null,
-      "definition": "Tokenized real-world assets ex-stablecoins – the report’s “conservative” range of $1.5T–$2T (value = lower estimate)"
+      "definition": "Tokenized real-world assets ex-stablecoins – the report’s “conservative” range of $1.5T–$2T (value = lower estimate)",
+      "retrieved": "2026-12-21",
+      "locator": "Page 11 · Outlook chart, 2030 lower and higher estimates",
+      "excerpt": "Conservative forecasts for tokenized real-world assets (ex stablecoins)"
     },
     {
       "id": "msow-2030",
@@ -694,36 +748,40 @@
       "scenario": "base",
       "status": "current",
       "scope": "public",
-      "includes_stablecoins": null,
+      "includes_stablecoins": true,
       "includes_permissioned": false,
       "asset_class": null,
-      "definition": "Tokenized assets on public blockchains by end-2028",
+      "definition": "Tokenized assets on public blockchains by end-2028, split equally between stablecoins and other tokenized assets",
       "reaffirmed_in": [
         "sc-owning-rails"
-      ]
+      ],
+      "retrieved": "2026-12-21",
+      "locator": "The Block · opening summary of the May 2026 forecast",
+      "excerpt": "split evenly between stablecoins and RWAs"
     },
     {
       "id": "sc-defi-2030",
       "desk": "standard-chartered",
-      "source": "sc-tokenization-defi",
+      "source": "sc-owning-rails",
       "kind": "forecast",
-      "metric": "market_size",
+      "metric": "defi_deployed",
       "value_usd": 2700000000000,
       "approx": false,
       "point_estimate": null,
       "horizon": 2030,
       "as_of": null,
-      "published": "2026-05-26",
+      "published": "2026-08-10",
       "scenario": "base",
       "status": "current",
-      "scope": "public",
+      "scope": null,
       "includes_stablecoins": null,
-      "includes_permissioned": false,
+      "includes_permissioned": null,
       "asset_class": null,
-      "definition": "DeFi-active tokenized assets on public chains by 2030",
-      "reaffirmed_in": [
-        "sc-owning-rails"
-      ]
+      "definition": "Tokenized and crypto-native assets deployed in decentralized finance (DeFi) by the end of 2030. Includes assets outside the RWA market.",
+      "label": "Standard Chartered · DeFi only",
+      "retrieved": "2026-12-21",
+      "locator": "The Block · August article, 2030 DeFi projection",
+      "excerpt": "tokenized and crypto-native assets deployed in DeFi"
     },
     {
       "id": "citi-2030",
@@ -745,7 +803,10 @@
       "includes_stablecoins": null,
       "includes_permissioned": null,
       "asset_class": "securities",
-      "definition": "Tokenized securities – equities + Treasuries led; base case, with a $2.7T bear and an $8.2T bull case"
+      "definition": "Tokenized securities – equities + Treasuries led; base case, with a $2.7T bear and an $8.2T bull case",
+      "retrieved": "2026-12-21",
+      "locator": "Article · paragraph beginning “The current global tokenized asset market”",
+      "excerpt": "a bear case of $2.7 trillion and a bull case of $8.2 trillion"
     },
     {
       "id": "binance-2030-tail",
@@ -785,7 +846,10 @@
       "includes_stablecoins": null,
       "includes_permissioned": null,
       "asset_class": null,
-      "definition": "Broadest RWA definition, incl. funds"
+      "definition": "Broadest RWA definition, incl. funds",
+      "retrieved": "2026-12-21",
+      "locator": "Tokenization Is Gaining Momentum · middle-of-the-road scenario",
+      "excerpt": "$14 trillion by 2030 and $55 trillion by 2035"
     },
     {
       "id": "bcg-2035",
@@ -805,7 +869,10 @@
       "includes_stablecoins": null,
       "includes_permissioned": null,
       "asset_class": null,
-      "definition": "Broadest RWA definition, incl. funds – 2035 horizon"
+      "definition": "Broadest RWA definition, incl. funds – 2035 horizon",
+      "retrieved": "2026-12-21",
+      "locator": "Tokenization Is Gaining Momentum · middle-of-the-road scenario",
+      "excerpt": "$14 trillion by 2030 and $55 trillion by 2035"
     },
     {
       "id": "db-2035",
@@ -820,14 +887,17 @@
       "point_estimate": false,
       "horizon": 2035,
       "as_of": null,
-      "published": "2026-09",
-      "scenario": "base",
+      "published": "2026-09-16",
+      "scenario": null,
       "status": "current",
       "scope": "narrow",
       "includes_stablecoins": false,
       "includes_permissioned": null,
       "asset_class": null,
-      "definition": "Tokenized real-world assets ex-stablecoins – $3T–$4T by 2035 (value = lower estimate)"
+      "definition": "Tokenized real-world assets ex-stablecoins – $3T–$4T by 2035 (value = lower estimate)",
+      "retrieved": "2026-12-21",
+      "locator": "Page 11 · Outlook chart, 2035 lower and higher estimates",
+      "excerpt": "Conservative forecasts for tokenized real-world assets (ex stablecoins)"
     },
     {
       "id": "pwc-funds-2030",
@@ -947,7 +1017,10 @@
       "includes_stablecoins": true,
       "includes_permissioned": null,
       "asset_class": null,
-      "definition": "Stablecoin market size – the same $2T target, moved from 2028 to 2030 as supply growth stalled"
+      "definition": "Stablecoin market size – the same $2T target, moved from 2028 to 2030 as supply growth stalled",
+      "retrieved": "2026-12-21",
+      "locator": "The Block · October headline and summary",
+      "excerpt": "$2 trillion stablecoin market forecast to 2030"
     },
     {
       "id": "mckinsey-stablecoins-2030",
@@ -1009,7 +1082,10 @@
       "includes_stablecoins": false,
       "includes_permissioned": null,
       "asset_class": null,
-      "definition": "Transferable tokenised assets on public blockchains, 5 asset classes – the starting point of the $400B path"
+      "definition": "Transferable tokenised assets on public blockchains, 5 asset classes – the starting point of the $400B path",
+      "retrieved": "2026-12-21",
+      "locator": "Base case · transferable RWA starting point",
+      "excerpt": "from $27 billion to $400 billion by 2030"
     },
     {
       "id": "coingecko-today",
@@ -1070,7 +1146,9 @@
       "includes_stablecoins": null,
       "includes_permissioned": false,
       "asset_class": null,
-      "definition": "\"Active\" RWA AUM on public chains – the part of on-chain value taking real market risk in user or protocol hands"
+      "definition": "\"Active\" RWA AUM on public chains – the part of on-chain value taking real market risk in user or protocol hands",
+      "retrieved": "2026-11-26",
+      "locator": "Active RWA AUM"
     },
     {
       "id": "defillama-onchain-nov",
@@ -1090,7 +1168,9 @@
       "includes_stablecoins": null,
       "includes_permissioned": false,
       "asset_class": null,
-      "definition": "\"Onchain\" RWA AUM – the total value of each asset that exists on-chain across tracked chains"
+      "definition": "\"Onchain\" RWA AUM – the total value of each asset that exists on-chain across tracked chains",
+      "retrieved": "2026-11-26",
+      "locator": "Onchain RWA AUM"
     },
     {
       "id": "defillama-stablecoins-today",
@@ -1110,7 +1190,9 @@
       "includes_stablecoins": true,
       "includes_permissioned": null,
       "asset_class": null,
-      "definition": "Total stablecoin supply in circulation, all pegs"
+      "definition": "Total stablecoin supply in circulation, all pegs",
+      "retrieved": "2026-11-26",
+      "locator": "Total circulating supply"
     },
     {
       "id": "defillama-stablecoins-peak",
@@ -1130,7 +1212,9 @@
       "includes_stablecoins": true,
       "includes_permissioned": null,
       "asset_class": null,
-      "definition": "Total stablecoin supply at its all-time peak, 17 May 2026"
+      "definition": "Total stablecoin supply at its all-time peak, 17 May 2026",
+      "retrieved": "2026-11-26",
+      "locator": "Total circulating supply history"
     },
     {
       "id": "grayscale-today",
@@ -1311,7 +1395,10 @@
       "includes_stablecoins": false,
       "includes_permissioned": null,
       "asset_class": null,
-      "definition": "Total onchain RWA value excluding stablecoins – the September 2026 peak, nearly four times the start-of-2025 level"
+      "definition": "Total onchain RWA value excluding stablecoins – the September 2026 peak, nearly four times the start-of-2025 level",
+      "retrieved": "2026-12-21",
+      "locator": "Article summary · market growth since early 2025",
+      "excerpt": "Onchain RWA value nearly quadrupled to $39.3 billion"
     },
     {
       "id": "iosco-today-2025",
@@ -1363,15 +1450,18 @@
       "approx": true,
       "point_estimate": true,
       "horizon": null,
-      "as_of": "2026-09",
-      "published": "2026-09",
+      "as_of": "2026-09-14",
+      "published": "2026-09-16",
       "scenario": null,
       "status": "current",
       "scope": "narrow",
       "includes_stablecoins": false,
       "includes_permissioned": null,
       "asset_class": null,
-      "definition": "Distributed tokenized asset value excluding stablecoins (RWA.xyz data, 14 Sep 2026)"
+      "definition": "Distributed tokenized asset value excluding stablecoins (RWA.xyz data, 14 Sep 2026)",
+      "retrieved": "2026-12-21",
+      "locator": "Pages 2–3 · Executive summary and distributed asset chart",
+      "excerpt": "Distributed tokenized asset value, excluding stablecoins"
     },
     {
       "id": "imf-today",
@@ -1431,7 +1521,9 @@
       "includes_stablecoins": false,
       "includes_permissioned": false,
       "asset_class": null,
-      "definition": "Distributed asset value – tokens investors can subscribe to, hold and transfer on-chain; stablecoins excluded"
+      "definition": "Distributed asset value – tokens investors can subscribe to, hold and transfer on-chain; stablecoins excluded",
+      "retrieved": "2026-11-26",
+      "locator": "Distributed Asset Value"
     },
     {
       "id": "rwaxyz-represented-today",
@@ -1449,9 +1541,11 @@
       "status": "current",
       "scope": null,
       "includes_stablecoins": false,
-      "includes_permissioned": true,
+      "includes_permissioned": null,
       "asset_class": null,
-      "definition": "Represented asset value – the blockchain used as a record-keeping layer only, with no on-chain transfer or distribution; not counted in the distributed figure"
+      "definition": "Represented asset value – the blockchain used as a record-keeping layer only, with no on-chain transfer or distribution; not counted in the distributed figure",
+      "retrieved": "2026-11-26",
+      "locator": "Represented Asset Value"
     },
     {
       "id": "rwaxyz-treasuries-today",
@@ -1471,7 +1565,9 @@
       "includes_stablecoins": null,
       "includes_permissioned": null,
       "asset_class": "treasuries",
-      "definition": "Tokenized U.S. Treasury debt incl. money-market funds, distributed value"
+      "definition": "Tokenized U.S. Treasury debt incl. money-market funds, distributed value",
+      "retrieved": "2026-11-26",
+      "locator": "US Treasury Debt"
     },
     {
       "id": "rwaxyz-commodities-today",
@@ -1491,7 +1587,9 @@
       "includes_stablecoins": null,
       "includes_permissioned": null,
       "asset_class": "commodities",
-      "definition": "Tokenized commodities, distributed value – gold is the largest part"
+      "definition": "Tokenized commodities, distributed value – gold is the largest part",
+      "retrieved": "2026-11-26",
+      "locator": "Commodities"
     },
     {
       "id": "rwaxyz-stocks-today",
@@ -1511,7 +1609,9 @@
       "includes_stablecoins": null,
       "includes_permissioned": null,
       "asset_class": "equities",
-      "definition": "Tokenized stocks, distributed value"
+      "definition": "Tokenized stocks, distributed value",
+      "retrieved": "2026-11-26",
+      "locator": "Stocks"
     },
     {
       "id": "rwaxyz-stablecoins-today",
@@ -1531,7 +1631,9 @@
       "includes_stablecoins": true,
       "includes_permissioned": null,
       "asset_class": null,
-      "definition": "Total stablecoin value as RWA.xyz counts it – a narrower count than DefiLlama’s same-day total"
+      "definition": "Total stablecoin value as RWA.xyz counts it – a narrower count than DefiLlama’s same-day total",
+      "retrieved": "2026-11-26",
+      "locator": "Total Stablecoin Value"
     },
     {
       "id": "beincrypto-core-today",
@@ -1613,7 +1715,10 @@
       "includes_stablecoins": true,
       "includes_permissioned": false,
       "asset_class": null,
-      "definition": "Tokenized assets on-chain incl. stablecoins – the base of the $4T-by-2028 path"
+      "definition": "Tokenized assets on-chain incl. stablecoins – the base of the $4T-by-2028 path",
+      "retrieved": "2026-12-21",
+      "locator": "The Block · August article, starting value of the 2028 projection",
+      "excerpt": "up from around $340 billion today"
     },
     {
       "id": "beincrypto-full-today",
@@ -1666,7 +1771,7 @@
     },
     {
       "id": "size_today",
-      "label": "Size today",
+      "label": "Reported size",
       "type": "figure"
     },
     {
@@ -1789,23 +1894,26 @@
     {
       "desk": "citi",
       "question": "lead_asset",
-      "value": "equities_treasuries"
+      "value": "equities_treasuries",
+      "source": "citi-2030"
     },
     {
       "desk": "citi",
       "question": "rails",
-      "value": "permissioned"
+      "value": "permissioned",
+      "source": "citi-2030"
     },
     {
       "desk": "citi",
       "question": "constraint",
-      "value": "market_infra"
+      "value": "market_infra",
+      "source": "citi-2030"
     },
     {
       "desk": "standard-chartered",
       "question": "size_2030",
       "figures": [
-        "sc-2028"
+        "sc-defi-2030"
       ]
     },
     {
@@ -1819,17 +1927,20 @@
       "desk": "standard-chartered",
       "question": "stablecoins",
       "value": "rail",
-      "qualifier": "USD only"
+      "qualifier": "USD only",
+      "source": "sc-nonusd-stablecoins"
     },
     {
       "desk": "standard-chartered",
       "question": "rails",
-      "value": "public"
+      "value": "public",
+      "source": "sc-owning-rails"
     },
     {
       "desk": "standard-chartered",
       "question": "constraint",
-      "value": "data_interop"
+      "value": "data_interop",
+      "source": "sc-owning-rails"
     },
     {
       "desk": "jpmorgan",
@@ -1842,7 +1953,8 @@
     {
       "desk": "jpmorgan",
       "question": "rails",
-      "value": "permissioned"
+      "value": "permissioned",
+      "source": "jpm-payments-outlook"
     },
     {
       "desk": "morgan-stanley",
@@ -1875,7 +1987,8 @@
     {
       "desk": "deutsche-bank",
       "question": "stablecoins",
-      "value": "coexist"
+      "value": "coexist",
+      "source": "db-digital-money"
     },
     {
       "desk": "securitize-keyrock",
@@ -1887,7 +2000,8 @@
     {
       "desk": "securitize-keyrock",
       "question": "lead_asset",
-      "value": "treasuries_credit"
+      "value": "treasuries_credit",
+      "source": "securitize-keyrock-400t"
     },
     {
       "desk": "21shares",
@@ -1900,12 +2014,14 @@
     {
       "desk": "21shares",
       "question": "lead_asset",
-      "value": "treasuries"
+      "value": "treasuries",
+      "source": "21shares-midyear"
     },
     {
       "desk": "21shares",
       "question": "rails",
-      "value": "permissioned"
+      "value": "permissioned",
+      "source": "21shares-midyear"
     },
     {
       "desk": "grayscale",
@@ -1917,7 +2033,8 @@
     {
       "desk": "grayscale",
       "question": "rails",
-      "value": "permissioned"
+      "value": "permissioned",
+      "source": "grayscale-megatrend"
     },
     {
       "desk": "bcg",
@@ -1936,7 +2053,8 @@
     {
       "desk": "mckinsey",
       "question": "stablecoins",
-      "value": "coexist"
+      "value": "coexist",
+      "source": "mckinsey-beyond-stablecoins"
     },
     {
       "desk": "pwc",
@@ -1949,7 +2067,8 @@
     {
       "desk": "pwc",
       "question": "lead_asset",
-      "value": "funds"
+      "value": "funds",
+      "source": "pwc-asset-tokenization"
     },
     {
       "desk": "binance-research",
@@ -1968,17 +2087,20 @@
     {
       "desk": "binance-research",
       "question": "stablecoins",
-      "value": "rail"
+      "value": "rail",
+      "source": "binance-hy2026"
     },
     {
       "desk": "binance-research",
       "question": "lead_asset",
-      "value": "equities_credit"
+      "value": "equities_credit",
+      "source": "binance-hy2026"
     },
     {
       "desk": "binance-research",
       "question": "constraint",
-      "value": "convergence"
+      "value": "convergence",
+      "source": "binance-hy2026"
     },
     {
       "desk": "pantera",
@@ -2006,7 +2128,8 @@
     {
       "desk": "defillama",
       "question": "rails",
-      "value": "public"
+      "value": "public",
+      "source": "defillama-rwafi-q1"
     },
     {
       "desk": "coingecko",
@@ -2018,7 +2141,8 @@
     {
       "desk": "coingecko",
       "question": "rails",
-      "value": "public"
+      "value": "public",
+      "source": "coingecko-rwa-2026"
     },
     {
       "desk": "rwa-xyz",
@@ -2038,17 +2162,20 @@
     {
       "desk": "bis",
       "question": "stablecoins",
-      "value": "flawed_money"
+      "value": "flawed_money",
+      "source": "bis-aer-2026-ch3"
     },
     {
       "desk": "bis",
       "question": "rails",
-      "value": "unified_ledger"
+      "value": "unified_ledger",
+      "source": "bis-aer-2026-ch3"
     },
     {
       "desk": "bis",
       "question": "constraint",
-      "value": "monetary_architecture"
+      "value": "monetary_architecture",
+      "source": "bis-aer-2026-ch3"
     },
     {
       "desk": "imf",
@@ -2060,7 +2187,8 @@
     {
       "desk": "imf",
       "question": "constraint",
-      "value": "safety_first"
+      "value": "safety_first",
+      "source": "imf-tokenized-finance"
     },
     {
       "desk": "iosco",
@@ -2072,7 +2200,8 @@
     {
       "desk": "gfma",
       "question": "stablecoins",
-      "value": "coexist"
+      "value": "coexist",
+      "source": "gfma-digital-money"
     }
   ],
   "views": {
@@ -2095,20 +2224,8 @@
         "tooltip": "Tokenized real-world assets, from ~$40B today (Sep 2026). The desk’s first market-size forecast – its May report sized revenue only."
       },
       {
-        "figure": "sc-2028",
-        "alt": "sc-defi-2030",
-        "label": "Standard Chartered ’28",
-        "alt_label": "$2.7T DeFi-active, 2030",
-        "tooltip": "Public-chain tokenized assets by end-2028 – a 2028 horizon, not 2030; reaffirmed in \"Owning the rails\" (Aug 2026). In Oct 2026 SC moved its $2T stablecoin target from 2028 to 2030; this total has not been publicly restated. Hollow dot = $2.7T DeFi-active by 2030 (same desk, 2030 horizon)"
-      },
-      {
         "figure": "citi-2030",
         "tooltip": "Tokenized securities – equities + Treasuries led; band = $2.7T bear – $8.2T bull"
-      },
-      {
-        "figure": "binance-2030-tail",
-        "label": "Binance – tail case",
-        "tooltip": "Equities + commodities + ETFs at 4% penetration (\"exceptional\" scenario, not a base case)"
       },
       {
         "figure": "bcg-2030",
@@ -2117,64 +2234,58 @@
     ],
     "chart_today": [
       {
-        "figure": "coingecko-today",
-        "tooltip": "Tokenized RWAs ex-stablecoins (Q1 2026)"
+        "figure": "coingecko-today"
       },
       {
-        "figure": "defillama-active-nov",
-        "tooltip": "\"Active\" RWA AUM, public chains – 26 Nov 2026 reading ($25.2B in Mar). Counting everything on-chain, the same dashboard shows $34.5B."
+        "figure": "defillama-active-nov"
       },
       {
-        "figure": "grayscale-today",
-        "tooltip": "Tokenized assets ex-stablecoins (rwa.xyz data, 26 Apr 2026) – ~0.01% of global equity & bond markets; Treasuries ~$15B, commodities ~$5B, plus credit, funds, equities"
+        "figure": "grayscale-today"
       },
       {
         "figure": "21shares-today-public",
-        "alt": "21shares-today-permissioned",
-        "alt_label": "$350B incl. permissioned",
-        "tooltip": "~$31B public chains; hollow dot = ~$350B once Canton & permissioned networks are added. One desk, one date, {stat:permissioned_x}× apart on scope alone."
+        "label": "21Shares · public"
       },
       {
-        "figure": "binance-today",
-        "tooltip": "Distributed (free-float) value – $22B Jan → ~$34B mid-Jul, +50% in H1"
+        "figure": "21shares-today-permissioned",
+        "label": "21Shares · incl. private",
+        "scope": "permissioned"
       },
       {
-        "figure": "iosco-today",
-        "tooltip": "Tokenized real-world assets issued on public blockchains, 30 Jun 2026 (RWA.xyz data) – up from ~$16B a year earlier"
+        "figure": "binance-today"
       },
       {
-        "figure": "db-today",
-        "tooltip": "Distributed tokenized asset value excluding stablecoins – RWA.xyz data, 14 Sep 2026"
+        "figure": "iosco-today"
       },
       {
-        "figure": "block-today",
-        "tooltip": "Total onchain RWA value excluding stablecoins – the Sep 2026 peak"
+        "figure": "db-today"
+      },
+      {
+        "figure": "block-today"
       },
       {
         "figure": "rwaxyz-distributed-today",
-        "alt": "rwaxyz-represented-today",
-        "alt_label": "$452B represented",
-        "tooltip": "$41.3B distributed on 26 Nov 2026; hollow dot = ~$452B “represented” – recorded on a ledger but not transferable on-chain. One tracker, one day, {stat:permissioned_x}× apart on scope alone."
+        "label": "RWA.xyz · transferable"
       },
       {
-        "figure": "beincrypto-core-today",
-        "tooltip": "Core tokenized assets, 12 classes (rwa.xyz data)"
+        "figure": "rwaxyz-represented-today",
+        "label": "RWA.xyz · records",
+        "scope": "represented"
       },
       {
-        "figure": "imf-today",
-        "tooltip": "Public market for tokenized RWAs as of Jul 2026 – repos, private tokenized markets and stablecoins excluded"
+        "figure": "beincrypto-core-today"
       },
       {
-        "figure": "pantera-today-q2",
-        "tooltip": "671 assets, data to 30 Jun 2026 – incl. stablecoins ($321B across 593 assets in Q1)"
+        "figure": "imf-today"
       },
       {
-        "figure": "sc-today",
-        "tooltip": "Tokenized assets on-chain incl. stablecoins – the base of the $4T-by-2028 path (\"Owning the rails\"). Within {stat:fork_gap_pct}% of 21Shares' $350B, by a different route: stablecoins in, permissioned nets out."
+        "figure": "pantera-today-q2"
       },
       {
-        "figure": "beincrypto-full-today",
-        "tooltip": "Full settlement layer – represented + on-chain settlement positions"
+        "figure": "sc-today"
+      },
+      {
+        "figure": "beincrypto-full-today"
       }
     ]
   },
@@ -2207,12 +2318,6 @@
         "stance": "New in September – the desk’s first market-size call; May’s report sized revenue only"
       },
       {
-        "figure": "sc-2028",
-        "note": "by end-2028 (public chains) – not a 2030 figure",
-        "counted": "Public-chain tokenized assets; $2.7T DeFi-active by 2030 – restated in “Owning the rails” (Aug 2026). Oct 2026: the $2T stablecoin target slipped to 2030; this total has not been publicly restated",
-        "stance": "Aggressive, public-chain bet"
-      },
-      {
         "figure": "citi-2030",
         "label": "Citi (Citi Institute)",
         "note": "by 2030 · bear $2.7T – bull $8.2T",
@@ -2225,13 +2330,6 @@
         "note": "2030 · $55T by 2035",
         "counted": "Broadest RWA definition, incl. funds",
         "stance": "Most expansive"
-      },
-      {
-        "figure": "binance-2030-tail",
-        "label": "Binance – tail case",
-        "note": "at 4% penetration",
-        "counted": "Equities + commodities + ETFs (“exceptional” scenario)",
-        "stance": "Stretch / {stat:tail_x}× today’s distributed value"
       }
     ],
     "today": [
@@ -2366,7 +2464,7 @@
   },
   "staircase": {
     "kicker": "The definitional staircase",
-    "intro": "No new assets appear between these rungs – each step only widens what gets counted.",
+    "intro": "These examples use different dates and overlapping definitions. Each multiple uses the lowest estimate as its reference.",
     "rungs": [
       {
         "label": "The tracker cluster",
@@ -2396,7 +2494,7 @@
         "figures": [
           "21shares-today-permissioned"
         ],
-        "scope": "public",
+        "scope": "permissioned",
         "fork": "A",
         "step": "+ permissioned networks (Canton et al.) – stablecoins stay out"
       },
@@ -2592,18 +2690,18 @@
   ],
   "copy": {
     "chart_forecast": {
-      "title": "Market-size forecasts · 2030 horizon (SC: 2028)",
+      "title": "2030 estimates · different definitions",
       "note_log": "Log scale – marks are **dots, not bars**: on a log axis there is no zero, so length means nothing. Read position only.",
       "note_linear": "Linear scale – the smallest forecast nearly vanishes. *That* {stat:fc_spread}× gap is the disagreement."
     },
     "chart_today": {
-      "title": "Market size – today",
-      "note_log": "Log scale – dots, not bars. {stat:td_desks_Words} desks, {stat:td_numbers_words} numbers, same market.",
-      "note_linear": "Linear scale – definitional choices swing today’s number ~{stat:td_spread}×. Colour is the definition."
+      "title": "Reported sizes · multiple dates",
+      "note_log": "Dates and definitions vary. Dots show separate observations on a log scale.",
+      "note_linear": "Each row uses its own date and definition. Compare matching observations in the reader."
     },
     "chart_byscope": {
       "title": "2030 forecasts · grouped by scope",
-      "note": "Group the {stat:fc_n_words} forecasts by what they count and the {stat:fc_spread}× spread narrows: within a scope bucket the desks land ≤{stat:scope_max_spread}× apart. Definition explains most of the gap – not all of it."
+      "note": "Values in the narrow group differ by up to {stat:scope_max_spread}×. Even in one group, coverage and assumptions can differ."
     },
     "share": {
       "description": "{stat:reports_read} RWA research reports cross-read: the desks agree tokenization is coming and disagree {stat:fc_spread}× on how big – {stat:fc_lo} to {stat:fc_hi} for the same 2030 horizon. Every desk, every question, one page.",

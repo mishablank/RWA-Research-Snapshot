@@ -93,6 +93,7 @@
         "title": {"type": "string", "description": "Report title"},
         "published": {"$ref": "#/$defs/isodate", "description": "Publication date or interval"},
         "url": {"type": "string", "pattern": "^https://", "description": "Publisher page or PDF; secondary coverage for client-only notes"},
+        "provenance": {"enum": ["publisher", "secondary"], "description": "Publisher document or secondary coverage"},
         "access": {"enum": ["client-only"], "description": "Set when the report itself is not public"}
       }
     },
@@ -118,12 +119,16 @@
         "published": {"$ref": "#/$defs/isodate", "description": "When this figure was published – must fall inside its source's date"},
         "scenario": {"enum": ["base", "bull", "bear", "tail", null], "description": "Scenario label where the source gives one"},
         "status": {"enum": ["current", "superseded"], "description": "superseded = the desk later replaced it"},
+        "outcome": {"$ref": "#/$defs/id", "description": "Editor-verified matching year-end observation for forecast error"},
         "superseded_by": {"$ref": "#/$defs/id", "description": "figures[].id of the replacement; required when superseded"},
         "reaffirmed_in": {"type": "array", "items": {"$ref": "#/$defs/id"}, "description": "Later sources that restated the figure"},
         "scope": {"anyOf": [{"$ref": "#/$defs/id"}, {"type": "null"}], "description": "scopes[].id; null when no bucket fits or the metric is not a market size"},
         "includes_stablecoins": {"type": ["boolean", "null"], "description": "Definition counts stablecoins (null = not stated)"},
         "includes_permissioned": {"type": ["boolean", "null"], "description": "Definition counts permissioned networks (null = not stated)"},
         "asset_class": {"type": ["string", "null"], "description": "Asset class the figure is limited to; null = all classes in scope"},
+        "retrieved": {"$ref": "#/$defs/isodate", "description": "Date the evidence was retrieved, if recorded"},
+        "locator": {"type": "string", "description": "Page, chart, dashboard label or section when known"},
+        "excerpt": {"type": "string", "description": "Verified short excerpt when available"},
         "definition": {"type": "string", "description": "What the source counts, in one line"}
       }
     },
@@ -149,8 +154,9 @@
         "desk": {"$ref": "#/$defs/id", "description": "desks[].id"},
         "question": {"$ref": "#/$defs/id", "description": "questions[].id"},
         "value": {"$ref": "#/$defs/id", "description": "questions[].values[].id (stance questions)"},
+        "source": {"$ref": "#/$defs/id", "description": "Report supporting this editorial interpretation for stance questions"},
         "qualifier": {"type": "string", "description": "Desk-specific nuance shown after the value"},
-        "figures": {"type": "array", "items": {"$ref": "#/$defs/id"}, "minItems": 1, "description": "figures[].id (figure questions); two = a low–high pair"},
+        "figures": {"type": "array", "items": {"$ref": "#/$defs/id"}, "minItems": 1, "description": "figures[].id (figure questions); multiple ids represent separate definitions"},
         "scope": {"$ref": "#/$defs/id", "description": "Colour override when the cited figures span buckets"}
       }
     },

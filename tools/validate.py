@@ -7,20 +7,17 @@ Usage:
     python3 tools/validate.py --links   also fetch every source URL (weekly CI job)
 
 Exit 1 on any error; warnings are printed but do not fail the run.
-Stdlib only; Python 3.9+.
+Stdlib only; Python 3.11+.
 """
 import os, re, sys, urllib.error, urllib.request
+from concurrent.futures import ThreadPoolExecutor
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from rwalib import (ROOT, DATA_PATH, SCHEMA_PATH, Data, load_json, parse_date, compute_stats,
                     iter_copy_strings, PH_RE, fmt_usd)
 
-# Dollar amounts the prose quotes that are not figure records. Tracked in GitHub
-# issue #3 (per-figure provenance). Remove an entry once it becomes a sourced figure.
-KNOWN_UNSOURCED_USD = {
-    300e12: "size of global securities markets (~$300T) – Grayscale, Apr 2026; a context number, not a figure record",
-    200e9: "Treasuries held in stablecoin reserves ($200B+) – still unsourced",
-}
+from reader import score
+
 # Multiples quoted as reported by a source rather than computed from the data.
 KNOWN_REPORTED_RATIOS = {}
 
@@ -111,6 +108,8 @@ def check_integrity(D):
     for s in d["sources"]:
         where = label_for("sources", s["id"])
         ref("desks", s["desk"], where)
+        if s.get("provenance") != ("secondary" if s.get("access") else "publisher"):
+            err(f"{where}: missing or conflicting source type")
         a, b = parse_date(s["published"])
         if b < w0.replace(day=1) or a > w1:
             err("%s: published %s falls outside the window %s – %s" % (where, s["published"], w0, w1))
@@ -124,6 +123,10 @@ def check_integrity(D):
             ref("scopes", f["scope"], where)
         if ok and D.sources[f["source"]]["desk"] != f["desk"]:
             err("%s: desk %r but its source belongs to %r" % (where, f["desk"], D.sources[f["source"]]["desk"]))
+        if f.get("excerpt") and not (f.get("locator") and f.get("retrieved")):
+            err(f"{where}: excerpts require a locator and retrieval date")
+        if f.get("retrieved") and parse_date(f["retrieved"])[1] < parse_date(f["published"])[0]:
+            err(f"{where}: retrieval before publication")
         lo, hi, v = f.get("low_usd"), f.get("high_usd"), f["value_usd"]
         if (lo is None) != (hi is None):
             err("%s: low_usd and high_usd must be given together" % where)
@@ -150,11 +153,18 @@ def check_integrity(D):
             err("%s: horizon %d is before publication" % (where, f["horizon"]))
         if f.get("as_of") and parse_date(f["as_of"])[0] > pub[1]:
             err("%s: as_of %s is after publication %s" % (where, f["as_of"], f["published"]))
+        if f.get("outcome") and ref("figures", f["outcome"], where):
+            if score(f, D.figures[f["outcome"]]) is None:
+                err(f"{where}: incompatible year-end outcome")
         if f["status"] == "superseded":
             if not f.get("superseded_by"):
                 err("%s: superseded but no superseded_by" % where)
             elif ref("figures", f["superseded_by"], where):
                 nf = D.figures[f["superseded_by"]]
+                if nf["metric"] != f["metric"] or nf["kind"] != f["kind"]:
+                    err(f"{where}: revision changes metric or figure kind")
+                if nf["id"] == f["id"]:
+                    err(f"{where}: self-referencing revision")
                 if nf["desk"] != f["desk"]:
                     err("%s: superseded by another desk's figure" % where)
                 if parse_date(nf["published"])[0] < pub[0]:
@@ -184,20 +194,21 @@ def check_integrity(D):
                     err("%s: %s is superseded" % (where, f["id"]))
                 if key == "alt" and f["desk"] != D.figures[e["figure"]]["desk"]:
                     err("%s: the hollow dot must be the same desk's figure" % where)
-            if e.get("alt") and not e.get("alt_label"):
-                err("%s: alt without alt_label" % where)
+            if e.get("alt"):
+                err(f"{where}: show different definitions in separate rows")
             if e.get("scope"):
                 ref("scopes", e["scope"], where)
             f = D.figures.get(e.get("figure"))
-            if f and kind == "forecast" and horizon and f["horizon"] != horizon:
-                lbl = e.get("label") or D.label(f)
-                yy = "%02d" % (f["horizon"] % 100)
-                if yy not in lbl and str(f["horizon"]) not in lbl:
-                    err("%s: %s is a %d figure on the %d chart – its label must say so (e.g. ’%s)"
-                        % (where, f["id"], f["horizon"], horizon, yy))
+            if f and kind == "forecast" and (f["horizon"] != horizon or f["scenario"] in ("tail", "bull", "bear")):
+                err(f"{where}: year or scenario differs from the headline comparison")
             if f and not (e.get("scope") or f["scope"]):
                 err("%s: plotted figure has no scope bucket to colour it" % where)
 
+    for kind in ("forecast", "today"):
+        chart = {x["figure"] for x in d["views"]["chart_" + kind]}
+        table = {key for row in d["tables"][kind] for key in (row["figures"] if kind == "today" else [row["figure"]])}
+        if chart != table:
+            err(f"{kind}: chart and table have different figures {chart ^ table}")
     for i, r in enumerate(d["tables"]["forecast"]):
         where = "tables.forecast[%d]" % i
         if ref("figures", r["figure"], where):
@@ -241,6 +252,8 @@ def check_integrity(D):
                     if f["kind"] != want:
                         err("%s: %s is a %r figure" % (where, x, f["kind"]))
         else:
+            if ref("sources", p.get("source"), where) and D.sources[p["source"]]["desk"] != p["desk"]:
+                err(f"{where}: source belongs to a different desk")
             if "value" not in p or "figures" in p:
                 err("%s: a stance question takes a value, not figures" % where); continue
             if p["value"] not in {v["id"] for v in q["values"]}:
@@ -299,7 +312,7 @@ def check_integrity(D):
 USD_RE = re.compile(r"\$(\d+(?:\.\d+)?)\s?(T|B|M|trillion|billion|million)(?![a-z])")
 RATIO_RE = re.compile(r"(?<![\w×])~?(\d+(?:\.\d+)?(?:–\d+(?:\.\d+)?)?)×")
 SCALE = {"T": 1e12, "trillion": 1e12, "B": 1e9, "billion": 1e9, "M": 1e6, "million": 1e6}
-GEN_RE = re.compile(r"<!-- gen:(\w+) -->.*?<!-- /gen:\1 -->", re.S)
+GEN_RE = re.compile(r"<!-- gen:([\w-]+) -->.*?<!-- /gen:\1 -->", re.S)
 
 def known_values(D):
     vs = set()
@@ -307,10 +320,12 @@ def known_values(D):
         for k in ("value_usd", "low_usd", "high_usd"):
             if f.get(k) is not None:
                 vs.add(f[k])
+                label = USD_RE.fullmatch(fmt_usd(f[k]))
+                vs.add(float(label[1]) * SCALE[label[2]])
     return vs
 
 def usd_ok(v, known):
-    return any(abs(v - k) <= 0.03 * k for k in known) or any(abs(v - k) <= 0.03 * k for k in KNOWN_UNSOURCED_USD)
+    return v in known
 
 def lint_text(text, where, known):
     for m in USD_RE.finditer(text):
@@ -324,7 +339,7 @@ def lint_text(text, where, known):
                 % (where, m.group(0)))
 
 def page_prose(src):
-    """index.html with generated regions, <style> and <script> removed; tags stripped."""
+    """research.html with generated regions, <style> and <script> removed; tags stripped."""
     body = GEN_RE.sub(" ", src)
     body = re.sub(r"<style.*?</style>|<script.*?</script>", " ", body, flags=re.S)
     body = re.sub(r"<!--.*?-->", " ", body, flags=re.S)
@@ -342,13 +357,15 @@ def check_claims(D, S):
                 err("%s: unknown placeholder {fig:%s}" % (path, key))
         lint_text(PH_RE.sub("", text), path, known)
 
-    with open(os.path.join(ROOT, "public", "index.html"), encoding="utf-8") as f:
+    with open(os.path.join(ROOT, "public", "research.html"), encoding="utf-8") as f:
         src = f.read()
     for m in re.finditer(r"<!-- gen:s_(\w+) -->", src):
         if m.group(1) not in S:
-            err("index.html: unknown stat marker gen:s_%s" % m.group(1))
+            err("research.html: unknown stat marker gen:s_%s" % m.group(1))
     for line in page_prose(src).splitlines():
-        lint_text(line, "index.html prose", known)
+        if USD_RE.search(line):
+            err(f"research.html: use a generated figure reference for {USD_RE.search(line)[0]}")
+        lint_text(line, "research.html prose", known)
 
     # README counts that aren't generated
     with open(os.path.join(ROOT, "README.md"), encoding="utf-8") as f:
@@ -378,7 +395,7 @@ def check_claims(D, S):
 
 def check_links(D):
     ua = "Mozilla/5.0 (compatible; rwaresearch-linkcheck/1.0; +https://rwaresearch.info/)"
-    for s in D.d["sources"]:
+    def check(s: dict) -> None:
         req = urllib.request.Request(s["url"], headers={"User-Agent": ua})
         try:
             with urllib.request.urlopen(req, timeout=30) as r:
@@ -386,11 +403,15 @@ def check_links(D):
         except urllib.error.HTTPError as e:
             code = e.code
         except Exception as e:
-            err("sources[%s]: %s unreachable (%s)" % (s["id"], s["url"], getattr(e, "reason", e))); continue
+            err("sources[%s]: %s unreachable (%s)" % (s["id"], s["url"], getattr(e, "reason", e))); return
         if code in (401, 403, 429):
             warn("sources[%s]: HTTP %d (bot-blocked?) %s – check by hand" % (s["id"], code, s["url"]))
         elif code >= 400:
             err("sources[%s]: HTTP %d %s" % (s["id"], code, s["url"]))
+
+
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        list(pool.map(check, D.d["sources"]))
 
 
 def main():

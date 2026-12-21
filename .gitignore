@@ -5,3 +5,9 @@
 .env*
 !.env.example
 __pycache__/
+
+.pytest_cache/
+.ruff_cache/
+review.json
+collection-review.json
+.venv/

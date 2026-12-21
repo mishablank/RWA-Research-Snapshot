@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
-"""Regenerate the generated regions of index.html plus data.csv, positions.csv,
-llms.txt, SOURCES.md and DATA.md from data.json - the canonical dataset.
+"""Build the reader, report, RSS feed and exports from reviewed research and observations.
 
 Usage:
     python3 tools/render.py           rewrite files in place
     python3 tools/render.py --check   exit 1 if any file is out of sync (CI)
 
-Stdlib only; runs on Python 3.9+. No build step is needed to SERVE the page -
+Stdlib only; runs on Python 3.11+. No build step is needed to SERVE the page -
 this script is maintenance tooling: edit data.json, run it, commit the result.
 Run tools/validate.py first; this script assumes the data is well-formed.
 """
@@ -18,8 +17,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from rwalib import (ROOT, DATA_PATH, SCHEMA_PATH, Data, load_json, fmt_usd, fmt_fig, month_label,
                     day_label, published_label, compute_stats, resolve, md_inline, words)
 
+import reader
+
 # Presentation lives here, not in data.json: which colour each position value gets.
-# a green · b red · c brown · d plum · e ink · f blue (see .pos-* in index.html)
+# a green · b red · c brown · d plum · e ink · f blue (see .pos-* in research.html)
 TONE = {
     ("stablecoins", "rail"): "b", ("stablecoins", "coexist"): "a", ("stablecoins", "flawed_money"): "e",
     ("lead_asset", "treasuries"): "a", ("lead_asset", "treasuries_credit"): "a",
@@ -57,7 +58,9 @@ def source_groups(D):
 def figure_cell(D, p):
     q = D.questions[p["question"]]
     figs = [D.figures[x] for x in p["figures"]]
-    text = "–".join(fmt_usd(f["value_usd"]) for f in figs)
+    text = " / ".join(fmt_usd(f["value_usd"]) + (
+        "–" + fmt_usd(f["high_usd"]) if f.get("low_usd") == f["value_usd"] else ""
+    ) for f in figs)
     h = q.get("horizon")
     if h and any(f["horizon"] and f["horizon"] != h for f in figs):
         text += " '%02d" % (figs[0]["horizon"] % 100)
@@ -99,6 +102,11 @@ def build_blob(D, S):
                 it["altLbl"] = escape(e["alt_label"], quote=False)
             it["scope"] = escape(resolve(e.get("tooltip") or f["definition"], D, S), quote=False)
             it["src"] = published_label(D, f)
+            it["id"] = f["id"]
+            if f["kind"] == "today":
+                it["date"] = f["as_of"] or "Date unknown"
+            elif f.get("low_usd") == f["value_usd"]:
+                it["n"] += " · low"
             it["ref"] = f["source"]
             out.append(it)
         return out
@@ -125,10 +133,10 @@ def build_head(D, S):
     lines = [
         '<meta name="description" content="%s">' % a(c["description"]),
         '<meta name="author" content="%s">' % escape(m["author"], quote=True),
-        '<link rel="canonical" href="%s">' % m["site"],
+        '<link rel="canonical" href="%sresearch.html">' % m["site"],
         '<meta name="theme-color" content="#F2EBDD">',
         '<meta property="og:type" content="article">',
-        '<meta property="og:url" content="%s">' % m["site"],
+        '<meta property="og:url" content="%sresearch.html">' % m["site"],
         '<meta property="og:site_name" content="RWA Research Snapshot">',
         '<meta property="og:title" content="%s">' % t,
         '<meta property="og:description" content="%s">' % a(c["social"]),
@@ -150,7 +158,7 @@ def build_jsonld(D, S):
     m = D.d["meta"]
     ld = {"@context": "https://schema.org", "@type": "Article", "headline": m["title"],
           "description": resolve(D.d["copy"]["share"]["article"], D, S),
-          "url": m["site"], "mainEntityOfPage": m["site"], "image": m["site"] + "og-card.png",
+          "url": m["site"] + "research.html", "mainEntityOfPage": m["site"] + "research.html", "image": m["site"] + "og-card.png",
           "datePublished": m["published"], "dateModified": m["updated"],
           "author": {"@type": "Person", "name": m["author"], "url": m["author_url"]},
           "isBasedOn": {"@type": "Dataset", "name": m["title"] + " – dataset",
@@ -179,14 +187,22 @@ def build_matrix(D, S):
                 p = by.get((did, q["id"]))
                 if p is None:
                     out.append('            <td class="c"><span class="cell n" role="img" '
-                               'aria-label="No public position in this window"></span></td>')
+                               'aria-label="No answer recorded"></span></td>')
                     continue
                 c = cell(D, p)
                 cls = "cell lbl" + (" out" if c["out"] else "") + " " + c["cls"]
                 title = c["title"] or c.get("description", "")
                 title = ' title="%s"' % escape(title, quote=True) if title else ""
-                out.append('            <td class="c"><span class="%s"%s>%s</span></td>'
-                           % (cls, title, escape(c["text"])))
+                if "figures" in p:
+                    links = []
+                    for key in p["figures"]:
+                        text = figure_cell(D, {**p, "figures": [key]})["text"]
+                        links.append(f'<a href="index.html#claim-{key}" class="{cls}"{title}>{escape(text)}</a>')
+                    content = " / ".join(links)
+                else:
+                    url = D.sources[p["source"]]["url"]
+                    content = f'<a href="{escape(url)}" class="{cls}"{title}>{escape(c["text"])}</a>'
+                out.append(f'            <td class="c">{content}</td>')
             out.append("          </tr>")
     return "\n".join(out)
 
@@ -200,6 +216,10 @@ def build_noposition(D, S):
                escape(resolve(D.d["copy"]["no_position_note"], D, S))))
 
 
+def claim_link(f: dict) -> str:
+    return f'<a href="index.html#claim-{f["id"]}">{fmt_fig(f)}</a>'
+
+
 def build_forecast_table(D, S):
     out = []
     for r in D.d["tables"]["forecast"]:
@@ -207,7 +227,7 @@ def build_forecast_table(D, S):
         out.append('          <tr><td class="pub">%s<small>%s</small></td><td class="num"><span class="fig">%s</span>'
                    '<small>%s</small></td><td>%s</td><td>%s</td></tr>'
                    % (escape(r.get("label") or D.label(f)), escape(published_label(D, f, "table")),
-                      escape(fmt_fig(f)), escape(resolve(r["note"], D, S)),
+                      claim_link(f), escape(resolve(r["note"], D, S)),
                       escape(resolve(r["counted"], D, S)), escape(resolve(r["stance"], D, S))))
     return "\n".join(out)
 
@@ -218,7 +238,7 @@ def build_today_table(D, S):
         figs = [D.figures[x] for x in r["figures"]]
         out.append('          <tr><td class="pub">%s</td><td class="num"><span class="fig">%s</span>'
                    '<small>%s</small></td><td>%s</td></tr>'
-                   % (escape(r.get("label") or D.label(figs[0])), escape(" → ".join(fmt_fig(f) for f in figs)),
+                   % (escape(r.get("label") or D.label(figs[0])), " / ".join(claim_link(f) for f in figs),
                       escape(resolve(r["note"], D, S)), escape(resolve(r["definition"], D, S))))
     return "\n".join(out)
 
@@ -385,24 +405,26 @@ BLOCKS = {
     "today_table": build_today_table, "lead_table": build_lead_table, "stairs": build_stairs,
     "revisions": build_revisions, "sources": build_sources,
 }
-GEN_RE = re.compile(r"<!-- gen:(\w+) -->.*?<!-- /gen:\1 -->", re.S)
+GEN_RE = re.compile(r"<!-- gen:([\w-]+) -->.*?<!-- /gen:\1 -->", re.S)
 
 
 def render_index(D, S, src):
     for name in BLOCKS:
         if "<!-- gen:%s -->" % name not in src:
-            sys.exit("marker missing in index.html: %s" % name)
+            sys.exit("marker missing in research.html: %s" % name)
     frags = {name: fn(D, S) for name, fn in BLOCKS.items()}
 
     def sub(m):
         name = m.group(1)
+        if name.startswith("f_"):
+            return f"<!-- gen:{name} -->{claim_link(D.figures[name[2:]])}<!-- /gen:{name} -->"
         if name.startswith("s_"):   # inline computed stat
             key = name[2:]
             if key not in S:
-                sys.exit("index.html uses unknown stat marker gen:%s" % name)
+                sys.exit("research.html uses unknown stat marker gen:%s" % name)
             return "<!-- gen:%s -->%s<!-- /gen:%s -->" % (name, escape(S[key]), name)
         if name not in frags:
-            sys.exit("index.html has unknown gen marker: %s" % name)
+            sys.exit("research.html has unknown gen marker: %s" % name)
         return "<!-- gen:%s -->\n%s\n<!-- /gen:%s -->" % (name, frags[name], name)
     return GEN_RE.sub(sub, src)
 
@@ -449,6 +471,10 @@ DATA_CSV_COLUMNS = [
     ("source_id", "Source id (matches `sources[].id`)"),
     ("source_title", "Source report title"),
     ("source_url", "Link to the report"),
+    ("provenance", "Publisher or secondary coverage"),
+    ("locator", "Page or section, when recorded"),
+    ("retrieved", "Retrieval date, when recorded"),
+    ("excerpt", "Short verified excerpt, when available"),
 ]
 
 POSITIONS_CSV_COLUMNS = [
@@ -464,7 +490,7 @@ POSITIONS_CSV_COLUMNS = [
     ("figure_ids", "Figures behind a size cell, ` | `-separated"),
     ("different_unit", "1 if the figure is not a market size (revenue, fund AUM, opportunity…)"),
     ("unit_note", "What the unit is instead"),
-    ("source_ids", "Sources for this desk, ` | `-separated"),
+    ("source_ids", "Figure sources or related reports for editorial stances, ` | `-separated"),
     ("source_urls", "Their URLs, ` | `-separated"),
 ]
 
@@ -490,6 +516,8 @@ def render_data_csv(D, S):
             "includes_stablecoins": b01(f.get("includes_stablecoins")),
             "includes_permissioned": b01(f.get("includes_permissioned")),
             "definition": f["definition"], "in_chart": in_chart.get(f["id"]),
+            "provenance": s["provenance"], "locator": f.get("locator"),
+            "retrieved": f.get("retrieved"), "excerpt": f.get("excerpt"),
             "source_id": f["source"], "source_title": s["title"], "source_url": s["url"],
         })
     return csv_text(DATA_CSV_COLUMNS, rows)
@@ -499,11 +527,12 @@ def render_positions_csv(D, S):
     rows = []
     by = {(p["desk"], p["question"]): p for p in D.d["positions"]}
     for did in D.matrix_desks():
-        srcs = D.desk_sources(did)
         for q in D.d["questions"]:
             p = by.get((did, q["id"]))
             if p is None:
                 continue
+            ids = [p["source"]] if "source" in p else [D.figures[x]["source"] for x in p["figures"]]
+            srcs = [D.sources[x] for x in dict.fromkeys(ids)]
             c = cell(D, p)
             rows.append({
                 "desk_id": did, "desk": D.desks[did]["name"], "desk_group": D.desk_group(did),
@@ -523,14 +552,13 @@ def render_llms(D, S):
         "# %s" % m["title"], "",
         "> A cross-read of %s RWA & tokenization research reports published %s. "
         "The desks converge on the direction of travel and disagree ~%sx on 2030 market size "
-        "(%s to %s) and ~%sx on today's size (%s to %s). Most of the disagreement is "
+        "(%s to %s) and ~%sx across dated observations (%s to %s). Most of the disagreement is "
         "definitional: what counts as an RWA, which chains are counted, and whether "
         "stablecoins are in." % (S["reports_read"], S["window"], S["fc_spread"], S["fc_lo"], S["fc_hi"],
                                  S["td_spread"], S["td_lo"], S["td_hi"]),
         "",
-        "Consensus facts: ~0.01% penetration of a $300T+ addressable base; ~$15B tokenized "
-        "U.S. Treasuries anchor the market; institutional issuers now lead growth; DTCC "
-        "production launch October 2026 is the shared catalyst.",
+        "The linked data is an editorial snapshot. See observations.json for newer observations. "
+        "Read the research edition at " + site + "research.html.",
         "",
         "## Data",
         "- [data.json](%sdata.json): canonical dataset (schema v%s) - one record per figure with "
@@ -563,7 +591,7 @@ def render_sources_md(D, S):
     out = ["# Source register", "",
            "The reports this page attributes figures or positions to – %s of the %s cross-read "
            "in the window (%s). Links go to the publisher's own page or PDF; Standard Chartered's "
-           "two research notes are institutional-client only and link to The Block's same-day "
+           "three research notes are institutional-client only and link to The Block's same-day "
            "coverage instead. %s of the %s reports are archived locally in the research corpus; "
            "the archive is not part of this repo." % (
                S["sources_n"], S["reports_read"], S["window"], S["archived_locally"], S["reports_read"]),
@@ -673,14 +701,14 @@ def main():
     check = "--check" in sys.argv
     D = Data(load_json(DATA_PATH))
     S = compute_stats(D)
-    with open(os.path.join(ROOT, "public", "index.html"), encoding="utf-8") as f:
+    with open(os.path.join(ROOT, "public", "research.html"), encoding="utf-8") as f:
         idx = f.read()
     with open(DATA_PATH, encoding="utf-8") as f:
         raw_data = f.read()
     with open(SCHEMA_PATH, encoding="utf-8") as f:
         raw_schema = f.read()
     outputs = {
-        "public/index.html": render_index(D, S, idx),
+        "public/research.html": render_index(D, S, idx),
         "public/data.json": raw_data,          # served copies of the canonical root files
         "public/data.schema.json": raw_schema,
         "public/data.csv": render_data_csv(D, S),
@@ -690,6 +718,7 @@ def main():
         "DATA.md": render_data_md(D, S),
         "tools/og-card.html": render_og_card(D, S),
     }
+    outputs.update(reader.outputs(D, S, load_json(os.path.join(ROOT, "observations.json"))))
     stale = []
     for name, content in outputs.items():
         path = os.path.join(ROOT, name)

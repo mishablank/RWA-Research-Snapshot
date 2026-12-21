@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RWA Research · Tokenized assets, explained</title>
+<meta name="description" content="Track tokenized assets, see what the figures count and compare institutional forecasts, with dated evidence and weekly changes.">
+<link rel="canonical" href="https://rwaresearch.info/">
+<meta property="og:title" content="RWA Research · Tokenized assets, explained">
+<meta property="og:image" content="https://rwaresearch.info/og-card.png">
+<link rel="icon" href="apple-touch-icon.png">
+<link rel="alternate" type="application/rss+xml" title="RWA Research weekly" href="feed.xml">
+<link rel="stylesheet" href="reader.css">
+<script src="reader.js" defer></script>
+</head>
+<body>
+<header><nav aria-label="Main">
+<a class="brand" href="#start"><i aria-hidden="true"></i>RWA Research</a>
+<a href="#weekly">Weekly</a><a href="#tracker">Forecasts</a><a href="#explore">Compare</a><a href="#guides">Guides</a>
+<a class="full" href="research.html">Full report ↗</a>
+</nav></header>
+<main id="start">
+<section class="intro">
+<div class="kicker">Market snapshot <span> / </span> <span id="asof">{{date}}</span></div>
+<h1>How big is the market for<br> <em>tokenized assets?</em></h1>
+<p class="lead">A token can represent a real-world asset (RWA), like a share in a fund that holds government debt. The answer depends on what you count.</p>
+<div class="split">
+<div class="readout" aria-live="polite">
+<span class="kicker" id="series-name">Transferable assets</span>
+<strong class="big" id="value">{{value}}</strong>
+<p id="meaning">The value of tokens eligible investors can hold and transfer on a blockchain. Stablecoins are excluded.</p>
+<div class="credit"><a id="provider" href="https://app.rwa.xyz/">RWA.xyz ↗</a> · <span id="age">Dashboard reading</span></div>
+</div>
+<div class="options"><div id="series" role="group" aria-label="Select a definition"></div>
+<details id="calculator"><summary>Build your own total</summary>
+<div class="fields">
+<label>Reading date<select id="date"></select></label>
+<label>Network coverage<select id="network"><option value="all">All tracked networks</option><option value="public">Public only</option><option value="private">Permissioned only</option></select></label>
+<label>Transferable assets<select id="asset"><option value="distributed">All classes</option><option value="treasuries">U.S. Treasury funds</option><option value="commodities">Commodities</option><option value="stocks">Stocks and ETFs</option><option value="credit">Credit</option><option value="real-estate">Real estate</option><option value="none">Exclude</option></select></label>
+</div>
+<label class="check"><input type="checkbox" id="ledger"> Include records only, across all classes</label>
+<label class="check"><input type="checkbox" id="cash"> Include stablecoins</label>
+<output id="total" aria-live="polite"></output>
+<small>One provider and reading date. This estimates recorded value across selected categories. Assets backing other tokens may overlap. <a href="https://docs.rwa.xyz/api/homepage-queries">Methodology ↗</a></small>
+</details>
+<details><summary>How much is actively held?</summary><p id="active-example"></p><small>This is a separate historical comparison. Its coverage overlaps with the dashboard totals.</small></details>
+</div>
+</div>
+<noscript>Enable JavaScript for interactive comparisons. <a href="research.html">Read the full static report</a>.</noscript>
+</section>
+<section id="weekly">
+<div class="kicker">01 / Changes <a href="feed.xml">Weekly RSS ↗</a></div>
+<h2>What changed?</h2>
+<div class="split lower">
+<div>
+<label>History<select id="trend"></select></label>
+<div id="chart" aria-live="polite"></div>
+<small id="period"></small>
+<div class="returns" id="returns"></div>
+<small>Changes use exact calendar dates. Gaps mean a reading is missing. <a href="observations.json">Download history ↗</a></small>
+</div>
+<div><p class="caption">Weekly briefing</p>
+<div class="weeks">{{digest}}</div>
+<button type="button" id="more" hidden>Earlier weeks</button>
+<small>Top changes with comparable observations, plus dated research updates. Changes in outstanding value can reflect issuance, redemptions or prices. They do not measure investor returns.</small>
+</div>
+</div>
+</section>
+<section id="tracker">
+<div class="kicker">02 / Forecasts <a href="research.html#forecast">Full chart ↗</a></div>
+<h2>Who changed their mind?</h2>
+<p class="lead">Follow a projection from its first publication. Choose a target to inspect its assumptions, revisions and progress.</p>
+<div class="split lower">
+<div><label>Forecast<select id="target"></select></label><div id="target-detail"></div></div>
+<div id="progress" aria-live="polite"></div>
+</div>
+</section>
+<section id="explore">
+<div class="kicker">03 / Compare <a href="research.html#map">Full matrix ↗</a></div>
+<h2>Where do researchers disagree?</h2>
+<p>From {{reports}} reports reviewed through {{edition}}. Only published positions captured in this edition appear here.</p>
+<div class="fields filters">
+<label>Question<select id="question"><option value="size_2030">2030 market forecasts</option><option value="forecasts">Market forecasts · all years</option><option value="size_today">Historical estimates</option><option value="revised">Revised forecasts</option><option value="stablecoins">Role of stablecoins</option><option value="rails">Public or private networks?</option><option value="lead_asset">Leading asset class</option><option value="constraint">Obstacles to adoption</option></select></label>
+<label>Institution<select id="desk"></select></label>
+<label id="basis-label">Market definition<select id="basis"><option value="any">All definitions</option></select></label>
+<label id="include">Counts stablecoins<select id="scope"><option value="all">Any definition</option><option value="true">Yes</option><option value="false">No</option><option value="null">Undisclosed</option></select></label>
+</div>
+<div class="resultbar"><span id="count" aria-live="polite"></span><button type="button" id="share">Copy comparison link</button></div>
+<div id="results"></div>
+<small>Forecasts are shown largest first. An estimate can cover a different set of assets, include private networks or assume an exceptional scenario. Select a figure for details. Qualitative positions are editorial summaries with links to related reading.</small>
+</section>
+<section id="guides">
+<div class="kicker">04 / Reader guides</div>
+<h2>What would I own?</h2>
+<p class="lead">Two tokens linked to the same asset can give their holders different rights. Start with the issuer’s terms and check what you can redeem.</p>
+<div class="guides">
+<details class="guide"><summary>U.S. Treasury funds</summary><p>A token may be a fund share or a claim on an issuer. Interest on short-term government debt can fund distributions. Ask who holds the securities, how management fees reduce income and when redemptions settle. Check minimums and investor eligibility. A fund’s value can move when rates change.</p></details>
+<details class="guide"><summary>Tokenized gold</summary><p>Does the token give you rights to specific bars or a claim against a company? Check the vault operator, bar audits and insurance. Price changes drive gains or losses. Ask about storage costs, delivery minimums and where physical redemption is available.</p></details>
+<details class="guide"><summary>Stocks and ETFs</summary><p>Check whether you hold shares, an intermediary’s receipt or a contract tied to a price. Ask who holds the underlying stock, who receives dividends, and whether you can vote. Compare conversion fees, trading hours and country restrictions. Thin trading can widen the gap with the underlying share price.</p></details>
+<details class="guide"><summary>Real estate</summary><p>A token may represent a stake in a company that owns a property. Check the title holder, mortgage priority, management fees and your share of rent after expenses. Ask who can buy your stake and how an exit works if the building is vacant or cannot be sold.</p></details>
+<details class="guide"><summary>Private credit</summary><p>Interest comes from borrowers. Identify the lending vehicle, loan servicer and collateral agent. Check who absorbs defaults first, what fees apply and whether withdrawals can be suspended. Ask about eligibility, lockups and when the portfolio was last valued.</p></details>
+<details class="guide"><summary>Stablecoins</summary><p>Check who issues the token, how reserves are held and which customers can redeem directly. Compare withdrawal fees and minimums. A secondary market price can fall below the target. If a product offers yield, ask who pays it and what lending or other risks it introduces.</p></details>
+</div>
+<small>Frameworks and further reading · <a href="https://docs.rwa.xyz/frameworks/tokenization-structure">Ownership structures</a> · <a href="https://docs.rwa.xyz/frameworks/eligible-investors">Investor eligibility</a> · <a href="research.html#stablecoins">Stablecoin research</a></small>
+</section>
+<section id="evidence">
+<div class="kicker">05 / Evidence <a href="research.html#sources">Source register ↗</a></div>
+<h2>Check the numbers.</h2>
+<p>Report dates can differ from measurement dates. Older records identify the publication even when the original passage was not saved.</p>
+<details id="library"><summary>Browse all research figures</summary>{{claims}}</details>
+</section>
+</main>
+<footer><div><b>RWA Research</b> · Mike Blank<br>Research edition {{edition}} · Market readings dated separately</div>
+<div><a href="research.html">Report</a> · <a href="data.csv">CSV</a> · <a href="data.json">JSON</a> · <a href="feed.xml">RSS</a> · <a href="https://github.com/mishablank/RWA-Research-Snapshot">GitHub</a></div></footer>
+<script type="application/json" id="reader-data">{{payload}}</script>
+</body>
+</html>

@@ -2,7 +2,7 @@
 
 Generated from [`data.schema.json`](data.schema.json) and the vocabularies in [`data.json`](data.json) by `tools/render.py` – edit those, not this file.
 
-- **Schema version:** 2.0.0 (`schema_version` in data.json; a major bump means a breaking change)
+- **Schema version:** 2.1.0 (`schema_version` in data.json; a major bump means a breaking change)
 - **Currency:** USD. Nominal USD as reported by each source; no inflation or FX adjustment.
 - **Dates:** ISO 8601 – `YYYY-MM-DD`, or `YYYY-MM` when the source gives only a month; `a/b` is an interval.
 - **Caveat:** Figures are reproduced as reported by each source on the date cited; scopes and definitions differ materially between studies and are not directly comparable.
@@ -114,6 +114,7 @@ A report. Every figure cites exactly one.
 | `title` | string | ✓ | Report title |
 | `published` | `isodate` | ✓ | Publication date or interval |
 | `url` | string | ✓ | Publisher page or PDF; secondary coverage for client-only notes |
+| `provenance` | `publisher` · `secondary` |  | Publisher document or secondary coverage |
 | `access` | `client-only` |  | Set when the report itself is not public |
 
 ### `figure`
@@ -138,12 +139,16 @@ One sourced number with every dimension needed to compare it honestly.
 | `published` | `isodate` | ✓ | When this figure was published – must fall inside its source's date |
 | `scenario` | `base` · `bull` · `bear` · `tail` · `null` | ✓ | Scenario label where the source gives one |
 | `status` | `current` · `superseded` | ✓ | superseded = the desk later replaced it |
+| `outcome` | `id` |  | Editor-verified matching year-end observation for forecast error |
 | `superseded_by` | `id` |  | figures[].id of the replacement; required when superseded |
 | `reaffirmed_in` | array of `id` |  | Later sources that restated the figure |
 | `scope` | any | ✓ | scopes[].id; null when no bucket fits or the metric is not a market size |
 | `includes_stablecoins` | boolean or null | ✓ | Definition counts stablecoins (null = not stated) |
 | `includes_permissioned` | boolean or null | ✓ | Definition counts permissioned networks (null = not stated) |
 | `asset_class` | string or null | ✓ | Asset class the figure is limited to; null = all classes in scope |
+| `retrieved` | `isodate` |  | Date the evidence was retrieved, if recorded |
+| `locator` | string |  | Page, chart, dashboard label or section when known |
+| `excerpt` | string |  | Verified short excerpt when available |
 | `definition` | string | ✓ | What the source counts, in one line |
 
 ### `question`
@@ -167,8 +172,9 @@ One desk's answer to one question: figures for a figure question, a value for a 
 | `desk` | `id` | ✓ | desks[].id |
 | `question` | `id` | ✓ | questions[].id |
 | `value` | `id` |  | questions[].values[].id (stance questions) |
+| `source` | `id` |  | Report supporting this editorial interpretation for stance questions |
 | `qualifier` | string |  | Desk-specific nuance shown after the value |
-| `figures` | array of `id` |  | figures[].id (figure questions); two = a low–high pair |
+| `figures` | array of `id` |  | figures[].id (figure questions); multiple ids represent separate definitions |
 | `scope` | `id` |  | Colour override when the cited figures span buckets |
 
 ### `view_item`
@@ -231,6 +237,8 @@ A dated change – to a desk's numbers or to this page.
 | `secur` | Securities & core asset classes | Tokenized securities and core asset classes (equities, Treasuries, commodities, ETFs). |
 | `broad` | Broad – incl. funds / 12-class core | Broad definitions that add funds or a 12-class core asset list. |
 | `all` | All-in – incl. stablecoins / settlement layer | Everything on-chain including stablecoins and settlement positions. |
+| `represented` | Records only | No on-chain transfer. |
+| `permissioned` | Public and private | Includes permissioned networks. |
 
 ### Metrics (`metrics`)
 
@@ -242,6 +250,7 @@ A dated change – to a desk's numbers or to this page.
 | `am_opportunity` | Opportunity for asset managers |
 | `stablecoin_supply` | Stablecoin adoption / supply |
 | `settlement_volume` | On-chain settlement volume (monthly flow) |
+| `defi_deployed` | Tokenized and crypto-native assets deployed in DeFi |
 
 ### Desk groups (`desk_groups`)
 
@@ -256,7 +265,7 @@ A dated change – to a desk's numbers or to this page.
 ### Matrix questions and position values
 
 - **`size_2030`** – 2030 size: a cell cites one or more `figures` (horizon 2030).
-- **`size_today`** – Size today: a cell cites one or more `figures`.
+- **`size_today`** – Reported size: a cell cites one or more `figures`.
 
 **`stablecoins`** – Stablecoins
 
@@ -326,6 +335,10 @@ A dated change – to a desk's numbers or to this page.
 | `source_id` | Source id (matches `sources[].id`) |
 | `source_title` | Source report title |
 | `source_url` | Link to the report |
+| `provenance` | Publisher or secondary coverage |
+| `locator` | Page or section, when recorded |
+| `retrieved` | Retrieval date, when recorded |
+| `excerpt` | Short verified excerpt, when available |
 
 ## `positions.csv` columns
 
@@ -343,5 +356,5 @@ A dated change – to a desk's numbers or to this page.
 | `figure_ids` | Figures behind a size cell, ` \| `-separated |
 | `different_unit` | 1 if the figure is not a market size (revenue, fund AUM, opportunity…) |
 | `unit_note` | What the unit is instead |
-| `source_ids` | Sources for this desk, ` \| `-separated |
+| `source_ids` | Figure sources or related reports for editorial stances, ` \| `-separated |
 | `source_urls` | Their URLs, ` \| `-separated |

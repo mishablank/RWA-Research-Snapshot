@@ -204,10 +204,9 @@ def compute_stats(D):
         a, b = forks.values()
         s["fork_gap_pct"] = "%d" % round(abs(a - b) / min(a, b) * 100)
 
-    perm = [D.figures[e["alt"]]["value_usd"] / D.figures[e["figure"]]["value_usd"]
-            for e in td_entries if e.get("alt") and D.figures[e["alt"]].get("includes_permissioned")]
-    if perm:
-        s["permissioned_x"] = "%d" % round(max(perm))
+    public = D.figures["21shares-today-public"]["value_usd"]
+    combined = D.figures["21shares-today-permissioned"]["value_usd"]
+    s["permissioned_x"] = str(round(combined / public))
 
     drift = [r for r in d["revisions"] if r.get("drift")]
     if drift:
