@@ -1,0 +1,104 @@
+name: Refresh market data and research
+on:
+  schedule:
+    - cron: "20 7 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: rwa-refresh
+  cancel-in-progress: false
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    outputs:
+      verified: ${{ steps.build.outcome == 'success' && steps.collect.outcome == 'success' && steps.state.outcome == 'success' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install -r requirements-dev.txt
+      - name: Restore the previous main-branch review queue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          artifact=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=market-state&per_page=50" \
+            --jq '[.artifacts[] | select(.expired == false and .workflow_run.head_branch == "main" and .workflow_run.head_repository_id == .workflow_run.repository_id)][0].workflow_run.id // empty')
+          if [ -n "$artifact" ]; then
+            gh run download "$artifact" -n market-state -D previous
+            if [ -f previous/review.json ]; then cp previous/review.json review.json; fi
+          fi
+      - name: Collect observations
+        id: collect
+        continue-on-error: true
+        run: python tools/collect.py
+      - name: Discover reports for human review
+        id: discover
+        continue-on-error: true
+        run: python tools/discover.py
+      - name: Verify and build
+        id: build
+        run: |
+          python tools/validate.py
+          python tools/render.py
+          python tools/render.py --check
+          python -m pytest -q
+          node --check public/reader.js
+      - uses: actions/upload-artifact@v4
+        id: state
+        with:
+          name: market-state
+          path: |
+            observations.json
+            collection-review.json
+            review.json
+          retention-days: 90
+      - uses: actions/upload-artifact@v4
+        with:
+          name: static-site
+          path: public
+      - name: Flag publisher failures and quarantined data
+        if: steps.collect.outcome != 'success' || steps.discover.outcome != 'success'
+        run: |
+          echo "::error::Check the collection log and market-state artifact. Pending research stays outside the public build."
+          exit 1
+
+  publish:
+    needs: refresh
+    if: ${{ !cancelled() && needs.refresh.outputs.verified == 'true' && vars.RWA_PUBLISH == 'true' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/download-artifact@v4
+        with:
+          name: market-state
+          path: ${{ runner.temp }}/market-state
+      - name: Regenerate the public data and trigger Cloudflare Workers Builds
+        run: |
+          cp "$RUNNER_TEMP/market-state/observations.json" observations.json
+          python tools/validate.py
+          python tools/render.py
+          python tools/render.py --check
+          git add -- observations.json public/observations.json public/index.html public/feed.xml
+          if git diff --cached --quiet; then
+            echo "No new readings to publish."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: refresh market observations for $(date -u +%F)" \
+            -m "Co-Authored-By: Codex Opus 4.8 <noreply@anthropic.com>"
+          git push origin HEAD:main

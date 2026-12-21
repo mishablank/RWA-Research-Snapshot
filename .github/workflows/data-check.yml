@@ -8,6 +8,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m pytest -q
+      - run: node --check public/reader.js
       - name: Validate data.json (schema, integrity, derived claims, page prose)
         run: python3 tools/validate.py
       - name: Verify index.html and derived files are in sync with data.json

@@ -109,7 +109,9 @@ def stablecoins(raw: bytes) -> dict:
     return values
 
 
-def merge(history: dict, key: str, values: dict, retrieved: str) -> list:
+def merge(
+    history: dict, key: str, values: dict, retrieved: str, *, live: bool = False
+) -> list:
     issues = []
     series = history.setdefault(key, {})
     for day, value in sorted(values.items()):
@@ -117,11 +119,17 @@ def merge(history: dict, key: str, values: dict, retrieved: str) -> list:
         prev = max((d for d in series if d < day), default=None)
         if day > retrieved[:10] or type(value) is not int or value <= 0:
             reason = "Invalid observation"
-        elif day in series:
-            if series[day][0] == value:
-                continue
+        elif day in series and series[day][0] == value:
+            continue
+        elif day in series and not (
+            live and day == retrieved[:10] and retrieved > series[day][1]
+        ):
             reason = "Source revision"
-        elif prev and abs(value / series[prev][0] - 1) > 0.20:
+        elif any(
+            abs(value - series[d][0]) * 5 > series[d][0]
+            for d in (prev, day)
+            if d in series
+        ):
             reason = "Change exceeds 20%"
         else:
             series[day] = [value, retrieved]
@@ -150,7 +158,7 @@ def collect(history: dict, now: datetime, get=fetch) -> list:
     issues = []
     stamp = now.isoformat(timespec="seconds").replace("+00:00", "Z")
     today = now.date().isoformat()
-    previous = {key: set(rows) for key, rows in history.items()}
+    previous = {key: dict(rows) for key, rows in history.items()}
 
     def quarantine(day: str, keys: tuple, reason: str) -> None:
         values = {}
@@ -158,7 +166,9 @@ def collect(history: dict, now: datetime, get=fetch) -> list:
             if day not in history.get(key, {}):
                 continue
             values[key] = history[key][day]
-            if day not in previous.get(key, set()):
+            if day in previous.get(key, {}):
+                history[key][day] = previous[key][day]
+            else:
                 del history[key][day]
         issues.append({"reason": reason, "date": day, "readings": values})
 
@@ -181,7 +191,9 @@ def collect(history: dict, now: datetime, get=fetch) -> list:
                 else:
                     values = dashboard(raw, url[len(RWA) :])
                     for key, value in values.items():
-                        issues.extend(merge(history, key, {today: value}, stamp))
+                        issues.extend(
+                            merge(history, key, {today: value}, stamp, live=True)
+                        )
             except (OSError, ValueError, KeyError, TypeError, OverflowError) as exc:
                 issues.append({"source": url, "error": str(exc)})
     for key in URLS:

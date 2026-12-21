@@ -291,3 +291,42 @@ def test_daily_refresh_handles_history_and_source_revisions() -> None:
     assert any("diverge" in i.get("reason", "") for i in issues)
     assert history["llama"]["2026-12-21"][0] == 100 * 10**9
     assert "2026-12-22" not in history["llama"]
+
+
+def test_live_snapshot_reruns_preserve_closed_values() -> None:
+    stamp = "2026-12-21T07:20:00Z"
+    day = stamp[:10]
+    history = {"distributed": {day: [100, stamp]}, "llama": {day: [100, stamp]}}
+    now = "2026-12-21T16:20:00Z"
+    assert not collect.merge(history, "distributed", {day: 105}, now, live=True)
+    assert history["distributed"][day] == [105, now]
+    assert collect.merge(history, "distributed", {day: 150}, now, live=True)
+    assert collect.merge(
+        history, "distributed", {day: 108}, "2026-12-22T01:00:00Z", live=True
+    )
+    assert collect.merge(history, "llama", {day: 110}, now)
+    assert history["distributed"][day] == [105, now]
+    assert history["llama"][day] == [100, stamp]
+
+
+def test_quarantine_restores_prior_same_day_readings() -> None:
+    from datetime import UTC, datetime
+
+    stamp = "2026-12-21T07:20:00Z"
+    day = stamp[:10]
+    history = {
+        "distributed": {day: [100 * 10**9, stamp]},
+        "credit": {day: [98 * 10**9, stamp]},
+    }
+
+    def feed(url: str) -> bytes:
+        if url == collect.RWA:
+            return b"Distributed Asset Value $96B Represented Asset Value $1T Total Stablecoin Value $100B"
+        if url == collect.URLS["credit"]:
+            return b"Distributed Value $99B"
+        raise OSError("unavailable")
+
+    issues = collect.collect(history, datetime(2026, 12, 21, 16, tzinfo=UTC), feed)
+    assert any(i.get("reason") == "Components exceed total" for i in issues)
+    assert history["distributed"][day] == [100 * 10**9, stamp]
+    assert history["credit"][day] == [98 * 10**9, stamp]
