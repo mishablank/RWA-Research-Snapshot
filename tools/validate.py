@@ -181,6 +181,16 @@ def check_integrity(D):
         if f["metric"] != "market_size" and f.get("scope") and f["metric"] != "stablecoin_supply":
             warn("%s: %s figure carries a scope bucket – buckets describe market sizes" % (where, f["metric"]))
 
+    tokens = set()
+    for fund in d.get("funds", []):
+        token = fund["token"]
+        if token in tokens:
+            err(f"funds: duplicate token {token}")
+        tokens.add(token)
+        ref("sources", fund["source"], token)
+        if not fund["terms_url"] and any(fund[k] is not None for k in ("fee", "redemption", "eligibility", "minimum_usd")):
+            err(f"funds: {token} needs a source for its terms")
+
     # views: what the chart plots must be current, comparable and honestly labelled
     horizon = next((q.get("horizon") for q in d["questions"] if q["id"] == "size_2030"), None)
     for view, kind in (("chart_forecast", "forecast"), ("chart_today", "today")):
@@ -451,7 +461,9 @@ def check_links(D: Data) -> None:
                 warn(f"{where}: verified {s['url']} but direct publisher URL {s['original_url']} failed ({exc})")
 
     with ThreadPoolExecutor(max_workers=6) as pool:
-        list(pool.map(check, D.d["sources"]))
+        terms = [{"id": f["token"] + "-terms", "url": f["terms_url"]}
+                 for f in D.d.get("funds", []) if f["terms_url"]]
+        list(pool.map(check, D.d["sources"] + terms))
 
 
 def main():

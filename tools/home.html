@@ -16,7 +16,7 @@
 <body>
 <header><nav aria-label="Main">
 <a class="brand" href="#start"><i aria-hidden="true"></i>RWA Research</a>
-<a href="#weekly">Weekly</a><a href="#tracker">Forecasts</a><a href="#explore">Compare</a><a href="#guides">Guides</a>
+<a href="#weekly">Weekly</a><a href="#tracker">Forecasts</a><a href="#explore">Compare</a><a href="#funds">Funds</a><a href="#guides">Guides</a>
 <a class="full" href="research.html">Full report ↗</a>
 </nav></header>
 <main id="start">
@@ -51,6 +51,17 @@
 <section id="weekly">
 <div class="kicker">01 / Changes <a href="feed.xml">Weekly RSS ↗</a></div>
 <h2>What changed?</h2>
+<article class="feature" id="treasury-shift">
+<div><div class="caption">Market note · 26 Nov to 21 Dec 2026</div>
+<h3>Treasury funds regained ground.</h3>
+<p>Funds holding U.S. government debt grew by <b>{{stat_treasury_gain}}</b>. The entire transferable market grew by {{stat_market_gain}}. That means all other categories combined shrank by {{stat_other_decline}}.</p>
+<small>Changes in value can reflect prices, redemptions or new issuance. <a href="research.html#lead-asset">Read the analysis ↗</a></small></div>
+<div class="share"><p class="caption">Treasury share of transferable assets</p>
+<a href="#claim-rwaxyz-treasuries-today"><span>26 Nov</span><i style="--share:{{stat_treasury_share_nov}}"></i>{{stat_treasury_share_nov}}</a>
+<a href="#claim-treasuries-dec"><span>21 Dec</span><i style="--share:{{stat_treasury_share_dec}}"></i>{{stat_treasury_share_dec}}</a>
+<small>Each bar represents the whole transferable market. <a href="observations.json">RWA.xyz readings ↗</a></small></div>
+</article>
+<p class="jump"><a href="#volume">Explore trading quality ↓</a> <a href="#funds">Compare fund ratings ↓</a> <a href="#market-gap">Compare market sizes ↓</a></p>
 <div class="split lower">
 <div>
 <label>History<select id="trend"></select></label>
@@ -78,6 +89,16 @@
 <section id="explore">
 <div class="kicker">03 / Compare <a href="research.html#map">Full matrix ↗</a></div>
 <h2>Where do researchers disagree?</h2>
+<article id="market-gap" class="feature">
+<div><div class="caption">Market size · December 2026</div><h3>Why did the smaller market grow faster?</h3>
+<p>The Block started the year at <a href="#claim-block-base">{{fig_block-base}}</a> in distributed assets. Birdeye started at <a href="#claim-birdeye-base">{{fig_birdeye-base}}</a> using several data providers. The definitions and end dates differ. Each growth rate uses its own starting value.</p>
+<small><a href="research.html#denominator">Compare the definitions ↗</a></small></div>
+<div class="estimates">
+<a href="#claim-block-nov"><span>The Block<small>30 Nov · distributed</small></span><b>{{fig_block-nov}}</b><em>+{{stat_block_growth}}</em></a>
+<a href="#claim-birdeye-dec"><span>Birdeye<small>5 Dec · excludes stablecoins</small></span><b>{{fig_birdeye-dec}}</b><em>+{{stat_birdeye_growth}}</em></a>
+<a href="#claim-rwaxyz-dec"><span>RWA.xyz<small>21 Dec · transferable</small></span><b>{{fig_rwaxyz-dec}}</b><small>Snapshot</small></a>
+<small>Growth since the end of 2025. Values rounded. Select a row to see the evidence.</small></div>
+</article>
 <p>From {{reports}} reports reviewed through {{edition}}. Only published positions captured in this edition appear here.</p>
 <div class="fields filters">
 <label>Question<select id="question"><option value="size_2030">2030 market forecasts</option><option value="forecasts">Market forecasts · all years</option><option value="size_today">Historical estimates</option><option value="revised">Revised forecasts</option><option value="stablecoins">Role of stablecoins</option><option value="rails">Public or private networks?</option><option value="lead_asset">Leading asset class</option><option value="constraint">Obstacles to adoption</option></select></label>
@@ -89,22 +110,66 @@
 <div id="results"></div>
 <small>Forecasts are shown largest first. An estimate can cover a different set of assets, include private networks or assume an exceptional scenario. Select a figure for details. Qualitative positions are editorial summaries with links to related reading.</small>
 </section>
+<section id="volume">
+<div class="kicker">04 / Trading activity <a href="{{url_birdeye-round}}">Birdeye study ↗</a></div>
+<h2>How much trading was real demand?</h2>
+<p class="lead">A wallet can buy a token and sell it straight back in one transaction. Both trades add volume even though the wallet ends up with the same number of tokens.</p>
+<article class="feature">
+<div>
+<div class="caption">Solana tokenized stocks · 2 Nov 2026</div>
+<h3><a href="#claim-stock-volume">{{fig_stock-volume}}</a> in reported trades</h3>
+<div class="activity-bar" aria-hidden="true"></div>
+<div class="legend"><span>≈80% one pool</span><span>≈20% elsewhere</span></div>
+<p>Birdeye traced roughly four-fifths to rapid round trips in one pool. Excluding that share leaves about <strong>{{stock_remainder}}</strong>. Other trading may also include repeat activity.</p>
+<small>Adjusted volume estimate · 20% of {{fig_stock-volume}}. This filter cannot identify unique buyers.</small>
+</div>
+<div><div class="caption">What the data can tell us</div>
+<dl class="signals">
+<div><dt>Active wallets</dt><dd>15 wallets made 391,029 round trips in that pool in 52 minutes. The study gives no market-wide count for the day.</dd></div>
+<div><dt>Outstanding value</dt><dd><a href="#claim-stock-supply">{{fig_stock-supply}}</a> in tokenized stocks across chains on 5 Dec.</dd></div>
+<div><dt>Gross volume</dt><dd><a href="#claim-stock-ytd">{{fig_stock-ytd}}</a> on decentralized spot exchanges from 1 Jan to 5 Dec across chains.</dd></div>
+<div><dt>Net issuance</dt><dd>Unavailable. This requires new tokens issued minus those redeemed. Price changes also move outstanding value.</dd></div>
+</dl></div></article>
+<small>Across four dates from June to November, Birdeye identified <a href="#claim-stock-round-trips">{{fig_stock-round-trips}} in same-pool round trips</a>. The studies cover different periods and trading venues, so we keep their totals separate.</small>
+</section>
+<section id="funds">
+<div class="kicker">05 / Fund comparison <a href="{{url_harmonia}}">Project Harmonia ↗</a></div>
+<h2>Can I redeem in full and on time?</h2>
+<p class="lead">Particula assessed this risk for tokens on Solana. Its grades consider the assets, legal rights, service providers and technology. Even AAA leaves room for loss or delay. Issuer creditworthiness falls outside the assessment.</p>
+<p>Open a fund to check access, fees and redemption terms. A high grade can still come with a large minimum or a waiting period.</p>
+<div class="fields fund-controls">
+<label>Particula grade<select id="fund-filter"><option value="all">All grades</option><option>AAA</option><option>AA+</option><option>AA</option><option>A</option><option>A-</option><option>BBB+</option></select></label>
+<span id="fund-count" aria-live="polite"></span><button id="fund-expand" type="button" aria-pressed="false">Expand all terms</button>
+</div>
+<div class="fund-list">{{funds}}</div>
+<small>The <a href="{{url_harmonia}}">21 Dec 2026 release</a> reports 12 assessments. Its table identifies 11 tokens. We show those 11. Grades apply to the Solana tokens. Terms can vary by share class, platform and jurisdiction. Fee details cover only the named charge. Unverified means we could not establish the term from a public source.</small>
+</section>
 <section id="guides">
-<div class="kicker">04 / Reader guides</div>
+<div class="kicker">06 / Reader guides</div>
 <h2>What would I own?</h2>
 <p class="lead">Two tokens linked to the same asset can give their holders different rights. Start with the issuer’s terms and check what you can redeem.</p>
 <div class="guides">
-<details class="guide"><summary>U.S. Treasury funds</summary><p>A token may be a fund share or a claim on an issuer. Interest on short-term government debt can fund distributions. Ask who holds the securities, how management fees reduce income and when redemptions settle. Check minimums and investor eligibility. A fund’s value can move when rates change.</p></details>
+<details id="benji" class="guide"><summary>U.S. Treasury funds · Can I cash out on a holiday?</summary><p>A token may be a fund share or a claim on an issuer. Interest on short-term government debt can fund distributions. Ask who holds the securities, how management fees reduce income and when redemptions settle. Check minimums and investor eligibility. A fund’s value can move when rates change.</p>
+<p><b>BENJI on Christmas Day.</b> Franklin Templeton allows transfers between approved wallets at any time. The fund closes for Christmas. A direct redemption follows its business calendar, and a bank transfer can take longer. The prospectus allows up to seven days to send proceeds after receiving a valid request, subject to exceptions.</p>
+<small><a href="{{url_benji-prospectus}}">Fund prospectus · Selling shares, peer transfers and fund holidays ↗</a> · <a href="#funds">Compare redemption terms</a></small></details>
 <details class="guide"><summary>Tokenized gold</summary><p>Does the token give you rights to specific bars or a claim against a company? Check the vault operator, bar audits and insurance. Price changes drive gains or losses. Ask about storage costs, delivery minimums and where physical redemption is available.</p></details>
-<details class="guide"><summary>Stocks and ETFs</summary><p>Check whether you hold shares, an intermediary’s receipt or a contract tied to a price. Ask who holds the underlying stock, who receives dividends, and whether you can vote. Compare conversion fees, trading hours and country restrictions. Thin trading can widen the gap with the underlying share price.</p></details>
+<details id="ownership" class="guide"><summary>Stocks and ETFs · Do I own the share?</summary><p>Check whether you hold shares, an intermediary’s receipt or a contract tied to a price. Ask who holds the underlying stock, who receives dividends, and whether you can vote. Compare conversion fees, trading hours and country restrictions. Thin trading can widen the gap with the underlying share price.</p>
+<dl class="signals"><div><dt>Fund or company share</dt><dd>The issuer recognizes your ownership. Check the register, voting rules and distribution policy.</dd></div>
+<div><dt>Intermediary receipt</dt><dd>A custodian or intermediary holds the asset. Your contract says what happens if it fails.</dd></div>
+<div><dt>Synthetic exposure</dt><dd>The contract follows a price. Shareholder rights do not automatically follow.</dd></div></dl>
+<p>On <a href="{{url_sec-wisdom}}">15 Dec 2026, SEC staff addressed WisdomTree’s ETF</a>, including the use of tokens to transfer certain shares. On <a href="{{url_sec-equiniti}}">18 Dec, staff addressed Equiniti’s program</a>, where the owner and rights remain the same when an existing security changes format.</p>
+<p>Both letters describe circumstances in which staff would decline to recommend enforcement. Each depends on the specific facts in the request.</p></details>
 <details class="guide"><summary>Real estate</summary><p>A token may represent a stake in a company that owns a property. Check the title holder, mortgage priority, management fees and your share of rent after expenses. Ask who can buy your stake and how an exit works if the building is vacant or cannot be sold.</p></details>
-<details class="guide"><summary>Private credit</summary><p>Interest comes from borrowers. Identify the lending vehicle, loan servicer and collateral agent. Check who absorbs defaults first, what fees apply and whether withdrawals can be suspended. Ask about eligibility, lockups and when the portfolio was last valued.</p></details>
-<details class="guide"><summary>Stablecoins</summary><p>Check who issues the token, how reserves are held and which customers can redeem directly. Compare withdrawal fees and minimums. A secondary market price can fall below the target. If a product offers yield, ask who pays it and what lending or other risks it introduces.</p></details>
+<details id="auto" class="guide"><summary>Private credit · Who takes the first loss?</summary><p>Interest comes from borrowers. Identify the lending vehicle, loan servicer and collateral agent. Check who absorbs defaults first, what fees apply and whether withdrawals can be suspended. Ask about eligibility, lockups and when the portfolio was last valued.</p>
+<p><b>What got the AA rating?</b> Figure and Agora pooled <a href="#claim-auto-loans">{{fig_auto-loans}} in tokenized auto loans</a>. S&amp;P rated the senior notes AA. Junior investors absorb losses first, which helps protect the senior notes. The rating applies only to that layer of the deal. Tokenizing the loans leaves borrowers’ ability to repay unchanged.</p>
+<small><a href="{{url_agora}}">Agora transaction announcement · 17 Dec 2026 ↗</a></small></details>
+<details class="guide"><summary>Stablecoins</summary><p>Check who issues the token, how reserves are held and which customers can redeem directly. Compare withdrawal fees and minimums. A secondary market price can fall below the target. If a product offers yield, ask who pays it and what lending or other risks it introduces.</p>
+<p>The <a href="{{url_stl-tokenization}}">St. Louis Fed’s December explainer</a> distinguishes stablecoins from bank deposits recorded as tokens. Ask who owes you the money and which protections apply if that institution fails.</p></details>
 </div>
 <small>Frameworks and further reading · <a href="https://docs.rwa.xyz/frameworks/tokenization-structure">Ownership structures</a> · <a href="https://docs.rwa.xyz/frameworks/eligible-investors">Investor eligibility</a> · <a href="research.html#stablecoins">Stablecoin research</a></small>
 </section>
 <section id="evidence">
-<div class="kicker">05 / Evidence <a href="research.html#sources">Source register ↗</a></div>
+<div class="kicker">07 / Evidence <a href="research.html#sources">Source register ↗</a></div>
 <h2>Check the numbers.</h2>
 <p>Report dates can differ from measurement dates. Older records identify the publication even when the original passage was not saved.</p>
 <details id="library"><summary>Browse all research figures</summary>{{claims}}</details>

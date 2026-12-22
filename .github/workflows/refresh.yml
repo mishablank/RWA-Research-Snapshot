@@ -2,6 +2,7 @@ name: Refresh market data and research
 on:
   schedule:
     - cron: "20 7 * * *"
+    - cron: "11 14,19,23 * * *"
   workflow_dispatch:
 permissions:
   contents: read
@@ -10,8 +11,34 @@ concurrency:
   group: rwa-refresh
   cancel-in-progress: false
 jobs:
-  refresh:
+  preflight:
     if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      due: ${{ steps.check.outputs.due }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Check today's dashboard and yesterday's closed stablecoin data
+        id: check
+        run: |
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os, sys
+          from datetime import datetime, timezone
+          sys.path.insert(0, "tools")
+          from collect import complete
+          today = datetime.now(timezone.utc).date()
+          due = os.environ["GITHUB_EVENT_NAME"] == "workflow_dispatch" or not complete(json.load(open("observations.json")), today)
+          print(f"due={str(due).lower()}")
+          PY
+  refresh:
+    needs: preflight
+    if: needs.preflight.outputs.due == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     outputs:
@@ -37,7 +64,7 @@ jobs:
       - name: Collect observations
         id: collect
         continue-on-error: true
-        run: python tools/collect.py
+        run: python tools/collect.py --allow-partial
       - name: Discover reports for human review
         id: discover
         continue-on-error: true
@@ -51,6 +78,7 @@ jobs:
           python -m pytest -q
           node --check public/reader.js
       - uses: actions/upload-artifact@v4
+        if: always()
         id: state
         with:
           name: market-state
@@ -63,7 +91,7 @@ jobs:
         with:
           name: static-site
           path: public
-      - name: Flag publisher failures and quarantined data
+      - name: Flag discovery failures or an unavailable market total
         if: steps.collect.outcome != 'success' || steps.discover.outcome != 'success'
         run: |
           echo "::error::Check the collection log and market-state artifact. Pending research stays outside the public build."
@@ -102,3 +130,38 @@ jobs:
           git commit -m "chore: refresh market observations for $(date -u +%F)" \
             -m "Co-Authored-By: Codex Opus 4.8 <noreply@anthropic.com>"
           git push origin HEAD:main
+
+  verify:
+    needs: [preflight, publish]
+    if: ${{ !cancelled() && vars.RWA_PUBLISH == 'true' && (needs.publish.result == 'success' || needs.preflight.outputs.due == 'false') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Verify the live dashboard, published observations and RSS
+        run: |
+          for attempt in {1..18}; do
+            match=true
+            for file in observations.json index.html feed.xml; do
+              path="$file"
+              if [ "$file" = index.html ]; then path=""; fi
+              if ! curl -fsS --max-time 12 "https://rwaresearch.info/$path" -o "$RUNNER_TEMP/live" ||
+                 ! cmp -s "public/$file" "$RUNNER_TEMP/live"; then
+                echo "Waiting for $file on rwaresearch.info (attempt $attempt)"
+                match=false
+                break
+              fi
+            done
+            if [ "$match" = true ]; then
+              echo "Production matches $(git rev-parse HEAD)"
+              exit 0
+            fi
+            sleep 12
+          done
+          echo "::error::Production differs from main. Check Cloudflare Workers Builds."
+          exit 1

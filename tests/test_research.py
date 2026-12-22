@@ -409,3 +409,121 @@ def test_verified_reader_routes(data: Data) -> None:
             assert unescape(page).index(source["url"]) < unescape(page).index(
                 source["original_url"]
             )
+
+
+def test_december_market_comparisons(data: Data) -> None:
+    stats = compute_stats(data)
+    assert stats["treasury_share_nov"] == "34.2%"
+    assert stats["treasury_share_dec"] == "36.6%"
+    assert stats["treasury_gain"] == "$1.12B"
+    assert stats["market_gain"] == "$320M"
+    assert stats["other_decline"] == "$800M"
+    assert stats["birdeye_growth"] == "42%"
+    assert stats["block_growth"] == "65%"
+    plotted = {v["figure"] for v in data.d["views"]["chart_today"]}
+    assert {"birdeye-dec", "block-nov", "rwaxyz-dec"} <= plotted
+    assert not {"stock-volume", "stock-round-trips", "auto-loans"} & plotted
+    assert data.figures["birdeye-dec"]["scope"] != data.figures["block-nov"]["scope"]
+    assert stats["fc_spread"] == "35"
+
+
+def test_edition_and_reader_guides(data: Data) -> None:
+    html = (ROOT / "public/index.html").read_text()
+    stats = compute_stats(data)
+    snapshot = reader.outputs(
+        data,
+        stats,
+        {"distributed": {"2026-12-22": [41430000000, "2026-12-22T12:00:00Z"]}},
+    )
+    feed = ET.fromstring(snapshot["public/feed.xml"])
+    item = feed.find("./channel/item[guid='https://rwaresearch.info/#week-2026-12-22']")
+    assert item is not None and "$1.12B" in item.findtext("description")
+    for anchor in ("funds", "volume", "treasury-shift", "benji", "ownership", "auto"):
+        assert f'id="{anchor}"' in html
+    for source in (
+        "stl-tokenization",
+        "harmonia",
+        "benji-prospectus",
+        "sec-wisdom",
+        "sec-equiniti",
+        "agora",
+    ):
+        assert data.sources[source]["url"] in html
+    assert "2026-12-22" in html
+    assert (
+        "2026-12-22"
+        in json.loads((ROOT / "public/observations.json").read_text())["breaks"][
+            "represented"
+        ]
+    )
+
+
+def test_fund_ratings_and_validation(data: Data) -> None:
+    funds = data.d["funds"]
+    assert len({row["token"] for row in funds}) == len(funds) == 11
+    assert {r["token"] for r in funds if r["rating"] == "AAA"} == {
+        "BUIDL",
+        "VBILL",
+        "ULTRA",
+    }
+    funds.append(funds[0])
+    validate.errors.clear()
+    validate.check_integrity(data)
+    assert any("duplicate token" in err for err in validate.errors)
+    validate.errors.clear()
+
+
+def test_refresh_completeness_and_partial_publication() -> None:
+    from datetime import date
+
+    today = date(2026, 12, 23)
+    history = {k: {"2026-12-23": [50, "stamp"]} for k in collect.LABELS}
+    history["llama"] = {"2026-12-22": [50, "stamp"]}
+    assert collect.complete(history, today)
+    assert not collect.complete(history, date(2026, 12, 24))
+    history["llama"].clear()
+    assert not collect.complete(history, today)
+    history["llama"]["2026-12-22"] = [50, "stamp"]
+    history["represented"].clear()
+    assert not collect.complete(history, today)
+    assert collect.publishable(history, today)
+    history["distributed"].clear()
+    assert not collect.publishable(history, today)
+
+
+def test_discontinuity_suppresses_cross_break_comparisons() -> None:
+    rows = {"2026-12-16": [450, ""], "2026-12-23": [272, ""], "2026-12-30": [275, ""]}
+    assert reader.change(rows, "2026-12-23", 7, "represented") is None
+    assert reader.change(rows, "2026-12-23", 7, "distributed") is not None
+    assert reader.change(rows, "2026-12-30", 7, "represented") is not None
+
+
+@pytest.mark.parametrize(
+    "allow,has_total", [(False, True), (True, True), (True, False)]
+)
+def test_partial_collection_saves_review_and_requires_current_total(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, allow: bool, has_total: bool
+) -> None:
+    from datetime import datetime
+
+    def partial(history: dict, now: datetime) -> list:
+        if has_total:
+            history["distributed"] = {now.date().isoformat(): [100, now.isoformat()]}
+        return [{"series": "credit", "reason": "Source revision"}]
+
+    target = tmp_path / "observations.json"
+    argv = ["collect.py", "--history", str(target)]
+    if allow:
+        argv.append("--allow-partial")
+    monkeypatch.setattr(sys, "argv", argv)
+    monkeypatch.setattr(collect, "collect", partial)
+    if allow and has_total:
+        collect.main()
+    else:
+        with pytest.raises(SystemExit):
+            collect.main()
+    assert "credit" not in json.loads(target.read_text())
+    assert (
+        json.loads((tmp_path / "collection-review.json").read_text())[0]["series"]
+        == "credit"
+    )

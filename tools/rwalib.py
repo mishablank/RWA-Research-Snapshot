@@ -167,6 +167,22 @@ def compute_stats(D):
     td = view_figs(D, "chart_today")
     td_all = td + [D.figures[e["alt"]] for e in td_entries if e.get("alt")]
 
+    def value(key: str) -> int:
+        return D.figures[key]["value_usd"]
+
+    for name, start, end in (("birdeye", "birdeye-base", "birdeye-dec"),
+                             ("block", "block-base", "block-nov")):
+        s[name + "_growth"] = f"{value(end) / value(start) - 1:.0%}"
+    nov_total = value("rwaxyz-distributed-today")
+    dec_total = value("rwaxyz-dec")
+    nov_funds = value("rwaxyz-treasuries-today")
+    dec_funds = value("treasuries-dec")
+    s["treasury_share_nov"] = f"{nov_funds / nov_total:.1%}"
+    s["treasury_share_dec"] = f"{dec_funds / dec_total:.1%}"
+    s["treasury_gain"] = f"${(dec_funds - nov_funds) / 1e9:.2f}B"
+    s["market_gain"] = fmt_usd(dec_total - nov_total)
+    s["other_decline"] = fmt_usd((nov_total - nov_funds) - (dec_total - dec_funds))
+
     s["reports_read"] = str(m["reports_read"])
     s["archived_locally"] = str(m["archived_locally"])
     s["sources_n"] = str(len(d["sources"]))

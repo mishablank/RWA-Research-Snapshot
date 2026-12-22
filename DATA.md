@@ -2,7 +2,7 @@
 
 Generated from [`data.schema.json`](data.schema.json) and the vocabularies in [`data.json`](data.json) by `tools/render.py` – edit those, not this file.
 
-- **Schema version:** 2.2.0 (`schema_version` in data.json; a major bump means a breaking change)
+- **Schema version:** 2.3.0 (`schema_version` in data.json; a major bump means a breaking change)
 - **Currency:** USD. Nominal USD as reported by each source; no inflation or FX adjustment.
 - **Dates:** ISO 8601 – `YYYY-MM-DD`, or `YYYY-MM` when the source gives only a month; `a/b` is an interval.
 - **Caveat:** Figures are reproduced as reported by each source on the date cited; scopes and definitions differ materially between studies and are not directly comparable.
@@ -13,7 +13,7 @@ Generated from [`data.schema.json`](data.schema.json) and the vocabularies in [`
 |---|---|
 | `data.json` | Canonical dataset. Everything else is generated from it. |
 | `data.schema.json` | JSON Schema (draft 2020-12) for data.json, enforced in CI. |
-| `data.csv` | One row per figure – 53 rows. |
+| `data.csv` | One row per figure – 64 rows. |
 | `positions.csv` | One row per filled matrix cell (desk × question). |
 | `llms.txt` | Summary for LLM crawlers. |
 
@@ -37,6 +37,7 @@ Generated from [`data.schema.json`](data.schema.json) and the vocabularies in [`
 | `desks` | array of `desk` | ✓ | Every desk in the source base, in page order |
 | `sources` | array of `source` | ✓ | Reports that figures or positions are attributed to |
 | `figures` | array of `figure` | ✓ | One record per sourced number |
+| `funds` | array of `fund` |  | Token redemption assessments by network. Terms checked separately. Null means unverified. |
 | `questions` | array of `question` | ✓ | The matrix columns, with each stance question's value vocabulary |
 | `positions` | array of `position` | ✓ | Filled matrix cells – one desk's answer to one question |
 | `views` | `views` | ✓ | Which figures the chart plots, in order |
@@ -44,6 +45,24 @@ Generated from [`data.schema.json`](data.schema.json) and the vocabularies in [`
 | `staircase` | `staircase` | ✓ | The definitional staircase in section 05 |
 | `revisions` | array of `revision` | ✓ | Dated changes to the numbers and to the page |
 | `copy` | object | ✓ | Editorial strings the generator places on the page; may use {stat:NAME} / {fig:ID} placeholders and **bold** / *em* |
+
+### `fund`
+
+| Field | Type | Req. | Meaning |
+|---|---|---|---|
+| `token` | string | ✓ |  |
+| `manager` | string or null | ✓ |  |
+| `strategy` | string | ✓ |  |
+| `rating` | string | ✓ |  |
+| `platform` | string | ✓ |  |
+| `eligibility` | string or null | ✓ |  |
+| `minimum_usd` | integer or null | ✓ |  |
+| `fee` | string or null | ✓ |  |
+| `redemption` | string or null | ✓ |  |
+| `terms_url` | string or null | ✓ |  |
+| `source` | `id` | ✓ |  |
+| `network` | string | ✓ |  |
+| `checked` | `isodate` | ✓ |  |
 
 ### `meta`
 
@@ -241,6 +260,7 @@ A dated change – to a desk's numbers or to this page.
 | `all` | All-in – incl. stablecoins / settlement layer | Everything on-chain including stablecoins and settlement positions. |
 | `represented` | Records only | No on-chain transfer. |
 | `permissioned` | Public and private | Includes permissioned networks. |
+| `multisource` | Multi-provider, excluding stablecoins | Birdeye compiles asset data from several providers. Transfer restrictions and chain coverage can differ. |
 
 ### Metrics (`metrics`)
 
@@ -253,6 +273,8 @@ A dated change – to a desk's numbers or to this page.
 | `stablecoin_supply` | Stablecoin adoption / supply |
 | `settlement_volume` | On-chain settlement volume (monthly flow) |
 | `defi_deployed` | Tokenized and crypto-native assets deployed in DeFi |
+| `trading_volume` | Trading volume |
+| `securitization` | Securitized loan pool |
 
 ### Desk groups (`desk_groups`)
 

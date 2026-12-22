@@ -2,7 +2,7 @@
 
 [Reader](https://rwaresearch.info/) · [Research edition](public/research.html) · [Source register](SOURCES.md) · [Data dictionary](DATA.md)
 
-The homepage answers what the market includes, how it has changed and which forecasts use comparable definitions. The long-form report preserves the November editorial edition. Old section links such as `/#forecast` open that edition.
+The homepage answers what the market includes, how it has changed and which forecasts use comparable definitions. The long-form report covers the December 2026 editorial edition. Old section links such as `/#forecast` open that edition.
 
 ## Run and verify
 
@@ -35,6 +35,12 @@ Run `python tools/collect.py` for public dashboard readings and DefiLlama histor
 - The calculator combines disjoint RWA.xyz reporting categories from one reading date. A single asset class replaces the transferable total. Provider totals never get added together. Record-keeping, chain permission and investor eligibility are separate concepts. Underlying collateral may overlap. See [RWA.xyz definitions](https://docs.rwa.xyz/api/homepage-queries).
 - The weekly briefing and `public/feed.xml` group up to five observations or editorial revisions per week ending Sunday, prioritizing dated revisions and then absolute weekly changes. Only dates with evidence appear. Subscribe through an RSS reader.
 
+## December 2026 edition
+
+The Treasury comparison uses the reviewed 26 Nov and 21 Dec snapshots. The 22 Dec represented-value discontinuity was checked against the public dashboard. Its cause is unknown. `tools/reader.py` records this break for the chart, returns, weekly RSS and downloadable series. Avoid drawing a line or calculating a change across it.
+
+The 73-report count adds Birdeye’s annual study, the St. Louis Fed explainer and Project Harmonia. The source register also links supporting documents. The `funds` collection records the 11 named rows in Harmonia’s table, with a separate terms URL and check date where available. Null fees, terms and minimums mean unverified. The stock activity example applies a rounded exclusion share to a single trading day. Market size, trading volume and securitized loan collateral use separate metrics.
+
 ## Research discovery and review
 
 ```bash
@@ -63,9 +69,9 @@ The tracker displays each revision and computes growth to December 31 of the tar
 
 Edit `tools/home.html`, `public/reader.css` and `public/reader.js` for the reader. Edit `public/research.html` outside generated regions for the report. Run `python tools/render.py` after changes to data, templates or generators. Only `public/` is served. The reader uses one static Fraunces instance at weight 460 with the other axes at default and system sans-serif. The full report retains the variable fonts.
 
-The data-check workflow runs on PRs and main pushes. The weekly link check runs separately. The refresh workflow runs daily at 07:20 UTC or via manual dispatch on main. It restores the last review queue, collects observations, discovers reports, builds and tests. It uploads the review queue and history as `market-state` and the deployable output as `static-site`.
+The data-check workflow runs on PRs and main pushes. The weekly link check runs separately. The refresh workflow runs daily at 07:20 UTC (14:20 Bangkok). Fallbacks at 14:11, 19:11 and 23:11 UTC retry days missing a dashboard reading or the previous closed UTC day of DefiLlama data. GitHub can delay schedules. Manual dispatch on main always collects. It restores the last review queue, collects observations, discovers reports, builds and tests. It uploads the review queue and history as `market-state` and the deployable output as `static-site`.
 
-With the repository variable `RWA_PUBLISH=true`, a separate job commits validated observation changes and their three generated public files to main. The Cloudflare Workers Builds integration deploys main to `rwa-snapshot`. The collection and research job has read-only repository access. A failed market check blocks publication. A research discovery failure is reported separately and leaves approved market updates eligible. Unchanged readings produce no commit. If main advances during the run, the push fails safely. Rerun from the latest main. To pause publication set `RWA_PUBLISH=false`. Manual deployment uses `wrangler deploy` from the root.
+With the repository variable `RWA_PUBLISH=true`, a separate job commits validated observation changes and their three generated public files to main. The Cloudflare Workers Builds integration deploys main to `rwa-snapshot`. The collection and research job has read-only repository access. A missing current transferable total blocks publication. With `--allow-partial`, the workflow publishes other accepted readings, retains prior values for quarantined series and logs a warning with the review artifact. Local collection remains strict by default. A research discovery failure is reported separately and leaves approved market updates eligible. Unchanged readings produce no commit. If main advances during the run, the push fails safely. Rerun from the latest main. To pause publication set `RWA_PUBLISH=false`. A read-only job compares the live homepage, history and RSS files byte for byte with main after publication and on already-complete days. Check Workers Builds if this fails. Manual deployment uses `wrangler deploy` from the root.
 
 ## Earlier editorial editions
 

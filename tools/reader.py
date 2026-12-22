@@ -58,8 +58,18 @@ def history_for(data: Data, raw: dict) -> dict:
     return {k: v for k, v in history.items() if v}
 
 
-def change(rows: dict, end: str, days: int) -> float | None:
+BREAKS = {
+    "represented": {
+        "2026-12-22": "RWA.xyz reported a sharp drop in ledger-only records on 22 Dec 2026. "
+        "The cause is unconfirmed. Changes spanning this date are withheld."
+    }
+}
+
+
+def change(rows: dict, end: str, days: int, key: str = "") -> float | None:
     start = (date.fromisoformat(end) - timedelta(days=days)).isoformat()
+    if any(start < day <= end for day in BREAKS.get(key, {})):
+        return None
     if start in rows and end in rows:
         return (rows[end][0] / rows[start][0] - 1) * 100
     return None
@@ -70,13 +80,18 @@ def briefings(data: Data, stats: dict, history: dict) -> list:
     end = date.fromisoformat(latest)
     end -= timedelta(days=(end.weekday() + 1) % 7)
     editions = []
+    issue = "2026-12-22"
     for week in range(18):
         stop = end - timedelta(weeks=week)
         stamp = stop.isoformat()
         start = (stop - timedelta(days=6)).isoformat()
         stories = []
         for r in reversed(data.d["revisions"]):
-            if len(r["date"]) == 10 and start <= r["date"] <= stamp:
+            if (
+                len(r["date"]) == 10
+                and start <= r["date"] <= stamp
+                and r["date"] != issue
+            ):
                 name = (
                     data.desks[r["desk"]]["name"]
                     if r.get("desk")
@@ -90,7 +105,7 @@ def briefings(data: Data, stats: dict, history: dict) -> list:
                 )
         moves = []
         for key, rows in history.items():
-            pct = change(rows, stamp, 7)
+            pct = change(rows, stamp, 7, key)
             if pct is None:
                 continue
             value = (
@@ -100,7 +115,7 @@ def briefings(data: Data, stats: dict, history: dict) -> list:
             )
             changes = [f"{pct:+.2f}% in 7 days"]
             for days in (30, 90):
-                delta = change(rows, stamp, days)
+                delta = change(rows, stamp, days, key)
                 if delta is not None:
                     changes.append(f"{delta:+.2f}% in {days} days")
             moves.append(
@@ -109,7 +124,44 @@ def briefings(data: Data, stats: dict, history: dict) -> list:
         stories.extend((title, url) for _, title, url in sorted(moves, reverse=True))
         if stories:
             editions.append((stamp, stories[:5]))
-    return editions
+    if (
+        (end - timedelta(weeks=17)).isoformat()
+        <= issue
+        <= max(latest, data.d["meta"]["updated"])
+    ):
+        editions.append(
+            (
+                issue,
+                [
+                    (
+                        f"26 Nov to 21 Dec · Treasury funds gained {stats['treasury_gain']} while the transferable market grew by {stats['market_gain']}.",
+                        "#treasury-shift",
+                    ),
+                    (
+                        "Two measures of market growth · Why Birdeye and The Block disagree",
+                        "#market-gap",
+                    ),
+                    (
+                        "Which funds can you redeem on time? Compare Solana token ratings.",
+                        "#funds",
+                    ),
+                    (
+                        "What rights move with a token? Two SEC staff letters explained.",
+                        "#ownership",
+                    ),
+                ],
+            )
+        )
+    return sorted(editions, reverse=True)
+
+
+def issue_title(stamp: str) -> str:
+    prefix = (
+        "Week ending "
+        if date.fromisoformat(stamp).weekday() == 6
+        else "Research update · "
+    )
+    return prefix + day_label(stamp)
 
 
 def rss(site: str, editions: list) -> str:
@@ -123,11 +175,13 @@ def rss(site: str, editions: list) -> str:
         ET.SubElement(channel, name).text = text
     for stamp, stories in editions:
         item = ET.SubElement(channel, "item")
-        ET.SubElement(item, "title").text = f"Week ending {day_label(stamp)}"
+        ET.SubElement(item, "title").text = issue_title(stamp)
         link = site + "#week-" + stamp
         ET.SubElement(item, "link").text = link
         ET.SubElement(item, "guid").text = link
-        dt = datetime.fromisoformat(stamp).replace(tzinfo=UTC, hour=23, minute=59)
+        dt = datetime.fromisoformat(stamp).replace(tzinfo=UTC)
+        if dt.weekday() == 6:
+            dt = dt.replace(hour=23, minute=59)
         ET.SubElement(item, "pubDate").text = format_datetime(dt, usegmt=True)
         ET.SubElement(item, "description").text = " • ".join(t for t, _ in stories)
     ET.indent(root)
@@ -190,6 +244,30 @@ def evidence(data: Data) -> str:
     return "\n".join(blocks)
 
 
+def fund_table(data: Data) -> str:
+    rows = []
+    for f in data.d["funds"]:
+        term = {
+            k: escape(v or "Unverified") for k, v in f.items() if k != "minimum_usd"
+        }
+
+        minimum = (
+            f"${f['minimum_usd']:,}" if f["minimum_usd"] is not None else "Unverified"
+        )
+        token = term["token"]
+        terms = ""
+        if f["terms_url"]:
+            terms = f'<a href="{term["terms_url"]}">Check {token} terms ↗</a>'
+        rows.append(f"""<details class="fund" data-rating="{term["rating"]}">
+<summary><b>{token}</b><span>{term["manager"]}<small>{term["strategy"]} · {term["platform"]}</small></span><strong>{term["rating"]}</strong></summary>
+<dl><div><dt>Eligibility</dt><dd>{term["eligibility"]}</dd></div>
+<div><dt>Minimum</dt><dd>{minimum}</dd></div>
+<div><dt>Fee detail</dt><dd>{term["fee"]}</dd></div>
+<div><dt>Redemption</dt><dd>{term["redemption"]}</dd></div></dl>
+<small>{term["network"]} · Checked {day_label(f["checked"])} {terms}</small></details>""")
+    return "\n".join(rows)
+
+
 def outputs(data: Data, stats: dict, raw: dict) -> dict:
     history = history_for(data, raw)
     site = data.d["meta"]["site"]
@@ -201,7 +279,7 @@ def outputs(data: Data, stats: dict, raw: dict) -> dict:
             for title, url in stories
         )
         digest.append(
-            f'<details id="week-{stamp}" {"open" if not i else ""}><summary>Week ending {day_label(stamp)}</summary><ul>{links}</ul></details>'
+            f'<details id="week-{stamp}" {"open" if not i else ""}><summary>{issue_title(stamp)}</summary><ul>{links}</ul></details>'
         )
     if not digest:
         digest.append("<p>Waiting for a complete week of comparable observations.</p>")
@@ -211,6 +289,7 @@ def outputs(data: Data, stats: dict, raw: dict) -> dict:
             for k, rows in history.items()
         },
         "names": NAMES,
+        "breaks": BREAKS,
         "scopes": {key: scope["label"] for key, scope in data.scopes.items()},
         "urls": URLS,
         "scores": {
@@ -235,6 +314,13 @@ def outputs(data: Data, stats: dict, raw: dict) -> dict:
         "reports": stats["reports_read"],
         "digest": "\n".join(digest),
         "claims": evidence(data),
+        "funds": fund_table(data),
+        "stock_remainder": fmt_usd(
+            round(data.figures["stock-volume"]["value_usd"] * 0.2)
+        ),
+        **{f"url_{k}": escape(v["url"]) for k, v in data.sources.items()},
+        **{f"stat_{k}": escape(v) for k, v in stats.items()},
+        **{f"fig_{k}": fmt_fig(v) for k, v in data.figures.items()},
         "payload": json.dumps(
             payload, ensure_ascii=False, separators=(",", ":")
         ).replace("<", "\\u003c"),
@@ -242,6 +328,8 @@ def outputs(data: Data, stats: dict, raw: dict) -> dict:
     home = (ROOT / "tools/home.html").read_text()
     for key, value in replacements.items():
         home = home.replace("{{" + key + "}}", value)
+    if "{{" in home:
+        raise ValueError("Unresolved homepage template value")
     return {
         "public/index.html": home,
         "public/feed.xml": rss(site, editions),
@@ -250,6 +338,7 @@ def outputs(data: Data, stats: dict, raw: dict) -> dict:
                 "sources": URLS,
                 "series": history,
                 "labels": NAMES,
+                "breaks": BREAKS,
                 "columns": ["value", "retrieved_utc"],
                 "unit": "USD except usdc-holders (count)",
                 "dates": "DefiLlama (llama) uses closed UTC dates. RWA.xyz keys are dashboard reading dates.",

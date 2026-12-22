@@ -8,6 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from html.parser import HTMLParser
+from http.client import HTTPException
 from pathlib import Path
 from urllib.request import Request, urlopen
 
@@ -194,7 +195,14 @@ def collect(history: dict, now: datetime, get=fetch) -> list:
                         issues.extend(
                             merge(history, key, {today: value}, stamp, live=True)
                         )
-            except (OSError, ValueError, KeyError, TypeError, OverflowError) as exc:
+            except (
+                HTTPException,
+                OSError,
+                ValueError,
+                KeyError,
+                TypeError,
+                OverflowError,
+            ) as exc:
                 issues.append({"source": url, "error": str(exc)})
     for key in URLS:
         last = max(history.get(key, {}), default=None)
@@ -223,12 +231,24 @@ def collect(history: dict, now: datetime, get=fetch) -> list:
     return issues
 
 
+def complete(history: dict, today: date) -> bool:
+    yesterday = (today - timedelta(days=1)).isoformat()
+    return yesterday in history.get("llama", {}) and all(
+        today.isoformat() in history.get(key, {}) for key in LABELS
+    )
+
+
+def publishable(history: dict, today: date) -> bool:
+    return today.isoformat() in history.get("distributed", {})
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--history", type=Path, default=ROOT / "observations.json")
     parser.add_argument(
         "--restore", type=Path, help="Merge previous run, prefer reviewed records"
     )
+    parser.add_argument("--allow-partial", action="store_true")
     args = parser.parse_args()
     history = json.loads(args.history.read_text()) if args.history.exists() else {}
     if args.restore:
@@ -236,7 +256,8 @@ def main() -> None:
             history[key] = {**records, **history.get(key, {})}
         write_json(args.history, history)
         return
-    issues = collect(history, datetime.now(UTC))
+    now = datetime.now(UTC)
+    issues = collect(history, now)
     write_json(args.history, history)
     write_json(args.history.with_name("collection-review.json"), issues)
     for key, series in history.items():
@@ -249,6 +270,11 @@ def main() -> None:
     for issue in issues[:12]:
         print("Review", issue)
     if issues:
+        if args.allow_partial and publishable(history, now.date()):
+            print(
+                f"::warning::{len(issues)} readings held for review. See market-state."
+            )
+            return
         print(f"{len(issues)} checks require review")
         raise SystemExit(1)
 

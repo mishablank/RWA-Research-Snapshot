@@ -1,6 +1,6 @@
 {
   "$schema": "https://rwaresearch.info/data.schema.json",
-  "schema_version": "2.2.0",
+  "schema_version": "2.3.0",
   "meta": {
     "title": "The State of RWAs – Where the Research Disagrees",
     "site": "https://rwaresearch.info/",
@@ -8,22 +8,22 @@
     "author_url": "https://pl.linkedin.com/in/mishablank",
     "window": {
       "start": "2026-03-29",
-      "end": "2026-11-26"
+      "end": "2026-12-22"
     },
-    "reports_read": 70,
+    "reports_read": 73,
     "archived_locally": 50,
     "published": "2026-07-17",
-    "updated": "2026-11-26",
+    "updated": "2026-12-22",
     "currency": "USD",
     "value_basis": "Nominal USD as reported by each source; no inflation or FX adjustment.",
     "disclaimer": "Figures are reproduced as reported by each source on the date cited; scopes and definitions differ materially between studies and are not directly comparable.",
     "license": "CC BY 4.0 – cite as \"Mike Blank, rwaresearch.info\"",
     "og_card": {
-      "reports_read": 70,
+      "reports_read": 73,
       "fc_lo_usd": 400000000000,
       "fc_hi_usd": 14000000000000,
       "fc_spread": 35,
-      "updated": "2026-11"
+      "updated": "2026-12"
     }
   },
   "scopes": [
@@ -61,6 +61,11 @@
       "id": "permissioned",
       "label": "Public and private",
       "description": "Includes permissioned networks."
+    },
+    {
+      "id": "multisource",
+      "label": "Multi-provider, excluding stablecoins",
+      "description": "Birdeye compiles asset data from several providers. Transfer restrictions and chain coverage can differ."
     }
   ],
   "metrics": [
@@ -105,6 +110,18 @@
       "label": "Tokenized and crypto-native assets deployed in DeFi",
       "short": "DeFi only",
       "unit_note": "Includes crypto-native assets deployed in DeFi. Outside the RWA market total."
+    },
+    {
+      "id": "trading_volume",
+      "label": "Trading volume",
+      "short": "Trading volume",
+      "unit_note": "Repeated trades can count the same dollars many times."
+    },
+    {
+      "id": "securitization",
+      "label": "Securitized loan pool",
+      "short": "Securitized loan pool",
+      "unit_note": "Original loan pool backing one deal."
     }
   ],
   "desk_groups": [
@@ -326,6 +343,41 @@
       "id": "omfif",
       "name": "OMFIF",
       "group": "official"
+    },
+    {
+      "id": "birdeye",
+      "name": "Birdeye Research",
+      "group": "crypto"
+    },
+    {
+      "id": "block-news",
+      "name": "The Block",
+      "group": "crypto"
+    },
+    {
+      "id": "stl",
+      "name": "Federal Reserve Bank of St. Louis",
+      "group": "official"
+    },
+    {
+      "id": "harmonia",
+      "name": "Project Harmonia",
+      "group": "crypto"
+    },
+    {
+      "id": "sec",
+      "name": "SEC staff",
+      "group": "official"
+    },
+    {
+      "id": "franklin",
+      "name": "Franklin Templeton",
+      "group": "managers"
+    },
+    {
+      "id": "agora",
+      "name": "Agora Data",
+      "group": "managers"
     }
   ],
   "sources": [
@@ -622,6 +674,96 @@
       "title": "The Role of Digital Money in Capital Markets",
       "published": "2026-04",
       "url": "https://www.gfma.org/policies-resources/gfma-publishes-report-on-the-role-of-digital-money-in-capital-markets/",
+      "provenance": "publisher"
+    },
+    {
+      "id": "birdeye",
+      "desk": "birdeye",
+      "publisher": "Birdeye Research",
+      "title": "Tokenization Decoupled: Real-World Assets Grew in the Year Crypto Shrank",
+      "published": "2026-12-17",
+      "url": "https://birdeye.so/research/detail/tokenization-decoupled-real-world-assets-grew-in-the-year-crypto-shrank-2",
+      "provenance": "publisher"
+    },
+    {
+      "id": "birdeye-round",
+      "desk": "birdeye",
+      "publisher": "Birdeye Research",
+      "title": "Onchain Happenings #9: How Round Trips Distorted Solana’s Stock Volume",
+      "published": "2026-11-07",
+      "url": "https://birdeye.so/research/detail/onchain-happenings-9-how-round-trips-distorted-solanas-stock-volume",
+      "provenance": "publisher"
+    },
+    {
+      "id": "harmonia",
+      "desk": "harmonia",
+      "publisher": "Project Harmonia",
+      "title": "Project Harmonia Publishes First Independent Risk Assessments of 12 Tokenised Funds on Solana",
+      "published": "2026-12-21",
+      "url": "https://via.ritzau.dk/pressemeddelelse/15365289/project-harmonia-publishes-first-independent-risk-assessments-of-12-tokenised-funds-on-solana?publisherId=90456",
+      "provenance": "publisher"
+    },
+    {
+      "id": "stl-tokenization",
+      "desk": "stl",
+      "publisher": "Federal Reserve Bank of St. Louis",
+      "title": "The Rise of Tokenized Assets in the Global Financial System",
+      "published": "2026-12-03",
+      "url": "https://www.stlouisfed.org/on-the-economy/2026/dec/rise-tokenized-assets-global-financial-system",
+      "provenance": "publisher"
+    },
+    {
+      "id": "block-brief",
+      "desk": "block-news",
+      "publisher": "The Block",
+      "title": "Bitcoin Fell 32%. Tokenized Assets Grew 65%",
+      "published": "2026-12-17",
+      "url": "https://www.theblock.co/newsletters/tokenization-briefing/2026-12-17-bitcoin-fell-32-tokenized-assets-grew-65-455688",
+      "provenance": "publisher"
+    },
+    {
+      "id": "sec-wisdom",
+      "desk": "sec",
+      "publisher": "SEC staff",
+      "title": "WisdomTree Digital Management, Inc. – Tokenized Exchange-Traded Funds",
+      "published": "2026-12-15",
+      "url": "https://www.sec.gov/rules-regulations/no-action-interpretive-exemptive-letters/division-investment-management-staff-no-action-interpretive-letters/wt-tok-etf-response-121526",
+      "provenance": "publisher"
+    },
+    {
+      "id": "sec-equiniti",
+      "desk": "sec",
+      "publisher": "SEC staff",
+      "title": "Equiniti Tokenization Program",
+      "published": "2026-12-18",
+      "url": "https://www.sec.gov/rules-regulations/no-action-interpretive-exemptive-letters/division-corporation-finance-no-action/equiniti-tokenization-program-121826",
+      "provenance": "publisher"
+    },
+    {
+      "id": "benji-prospectus",
+      "desk": "franklin",
+      "publisher": "Franklin Templeton",
+      "title": "Franklin OnChain U.S. Government Money Fund prospectus",
+      "published": "2026-08-01",
+      "url": "https://www.sec.gov/Archives/edgar/data/1786958/000165558926000970/c485bpos.htm",
+      "provenance": "publisher"
+    },
+    {
+      "id": "agora",
+      "desk": "agora",
+      "publisher": "Agora Data",
+      "title": "Agora Data and Figure Make History with Auto Loan Securitization",
+      "published": "2026-12-17",
+      "url": "https://agoradata.com/revenews/agora-figure-tokenized-auto-loan-securitization/",
+      "provenance": "publisher"
+    },
+    {
+      "id": "rwaxyz-december",
+      "desk": "rwa-xyz",
+      "publisher": "RWA.xyz",
+      "title": "Market overview and U.S. Treasury funds · dashboard reading of 21 Dec 2026",
+      "published": "2026-12-21",
+      "url": "https://app.rwa.xyz/",
       "provenance": "publisher"
     }
   ],
@@ -1768,6 +1910,250 @@
       "includes_permissioned": null,
       "asset_class": null,
       "definition": "Monthly on-chain settlement volume, +268% YoY – a flow, not a stock"
+    },
+    {
+      "id": "birdeye-base",
+      "source": "birdeye",
+      "desk": "birdeye",
+      "kind": "today",
+      "metric": "market_size",
+      "value_usd": 35400000000,
+      "approx": false,
+      "point_estimate": true,
+      "horizon": null,
+      "as_of": "2025-12-31",
+      "published": "2026-12-17",
+      "scenario": null,
+      "status": "current",
+      "scope": "multisource",
+      "includes_stablecoins": false,
+      "includes_permissioned": null,
+      "asset_class": null,
+      "definition": "Year-end baseline for Birdeye’s multi-provider estimate, excluding stablecoins.",
+      "retrieved": "2026-12-22",
+      "locator": "Key takeaways, item 1"
+    },
+    {
+      "id": "birdeye-dec",
+      "source": "birdeye",
+      "desk": "birdeye",
+      "kind": "today",
+      "metric": "market_size",
+      "value_usd": 50400000000,
+      "approx": false,
+      "point_estimate": true,
+      "horizon": null,
+      "as_of": "2026-12-05",
+      "published": "2026-12-17",
+      "scenario": null,
+      "status": "current",
+      "scope": "multisource",
+      "includes_stablecoins": false,
+      "includes_permissioned": null,
+      "asset_class": null,
+      "definition": "Tokenized assets excluding stablecoins and synthetic perpetual futures. Birdeye uses Token Terminal for chain data and multiple providers for sectors.",
+      "retrieved": "2026-12-22",
+      "locator": "Key takeaways, item 1 and data reference",
+      "excerpt": "from $35.4 billion at the end of 2025 to $50.4 billion on December 5, 2026"
+    },
+    {
+      "id": "block-base",
+      "source": "block-brief",
+      "desk": "block-news",
+      "kind": "today",
+      "metric": "market_size",
+      "value_usd": 25000000000,
+      "approx": false,
+      "point_estimate": true,
+      "horizon": null,
+      "as_of": "2025-12-31",
+      "published": "2026-12-17",
+      "scenario": null,
+      "status": "current",
+      "scope": "narrow",
+      "includes_stablecoins": false,
+      "includes_permissioned": null,
+      "asset_class": null,
+      "definition": "Year-end baseline for The Block’s distributed asset series.",
+      "retrieved": "2026-12-22",
+      "locator": "Tokenized Assets Grew 65% While Bitcoin Fell"
+    },
+    {
+      "id": "block-nov",
+      "source": "block-brief",
+      "desk": "block-news",
+      "kind": "today",
+      "metric": "market_size",
+      "value_usd": 41200000000,
+      "approx": false,
+      "point_estimate": true,
+      "horizon": null,
+      "as_of": "2026-11-30",
+      "published": "2026-12-17",
+      "scenario": null,
+      "status": "current",
+      "scope": "narrow",
+      "includes_stablecoins": false,
+      "includes_permissioned": null,
+      "asset_class": null,
+      "definition": "Distributed value at the end of November. The date comes from the body of the December briefing.",
+      "retrieved": "2026-12-22",
+      "locator": "Tokenized Assets Grew 65% While Bitcoin Fell",
+      "excerpt": "Distributed RWA value reached $41.2 billion as of Nov 30, up 65% from $25.0 billion at the end of 2025."
+    },
+    {
+      "id": "rwaxyz-dec",
+      "source": "rwaxyz-december",
+      "desk": "rwa-xyz",
+      "kind": "today",
+      "metric": "market_size",
+      "value_usd": 41590000000,
+      "approx": false,
+      "point_estimate": true,
+      "horizon": null,
+      "as_of": "2026-12-21",
+      "published": "2026-12-21",
+      "scenario": null,
+      "status": "current",
+      "scope": "narrow",
+      "includes_stablecoins": false,
+      "includes_permissioned": null,
+      "asset_class": null,
+      "definition": "Transferable assets excluding stablecoins and ledger-only records.",
+      "retrieved": "2026-12-22",
+      "locator": "Distributed Asset Value"
+    },
+    {
+      "id": "treasuries-dec",
+      "source": "rwaxyz-december",
+      "desk": "rwa-xyz",
+      "kind": "today",
+      "metric": "market_size",
+      "value_usd": 15230000000,
+      "approx": false,
+      "point_estimate": true,
+      "horizon": null,
+      "as_of": "2026-12-21",
+      "published": "2026-12-21",
+      "scenario": null,
+      "status": "current",
+      "scope": null,
+      "includes_stablecoins": null,
+      "includes_permissioned": null,
+      "asset_class": "treasuries",
+      "definition": "Transferable U.S. Treasury funds including money market funds.",
+      "retrieved": "2026-12-22",
+      "locator": "U.S. Treasury funds → Distributed Value"
+    },
+    {
+      "id": "stock-volume",
+      "source": "birdeye-round",
+      "desk": "birdeye",
+      "kind": "today",
+      "metric": "trading_volume",
+      "value_usd": 657000000,
+      "approx": false,
+      "point_estimate": true,
+      "horizon": null,
+      "as_of": "2026-11-02",
+      "published": "2026-11-07",
+      "scenario": null,
+      "status": "current",
+      "scope": null,
+      "includes_stablecoins": null,
+      "includes_permissioned": null,
+      "asset_class": "equities",
+      "definition": "Reported tokenized stock trading on Solana in one day. Includes same-pool round trips.",
+      "retrieved": "2026-12-22",
+      "locator": "Opening paragraph"
+    },
+    {
+      "id": "stock-round-trips",
+      "source": "birdeye-round",
+      "desk": "birdeye",
+      "kind": "today",
+      "metric": "trading_volume",
+      "value_usd": 5300000000,
+      "approx": true,
+      "point_estimate": true,
+      "horizon": null,
+      "as_of": "2026-11-02",
+      "published": "2026-11-07",
+      "scenario": null,
+      "status": "current",
+      "scope": null,
+      "includes_stablecoins": null,
+      "includes_permissioned": null,
+      "asset_class": "equities",
+      "definition": "Round trips in four Solana token pools on four dates from June through November. Each transaction buys and immediately sells in the same pool.",
+      "retrieved": "2026-12-22",
+      "locator": "Four days paid $46,600 for $5.3 billion of volume"
+    },
+    {
+      "id": "auto-loans",
+      "source": "agora",
+      "desk": "agora",
+      "kind": "today",
+      "metric": "securitization",
+      "value_usd": 200000000,
+      "approx": true,
+      "point_estimate": true,
+      "horizon": null,
+      "as_of": "2026-12-17",
+      "published": "2026-12-17",
+      "scenario": null,
+      "status": "current",
+      "scope": null,
+      "includes_stablecoins": null,
+      "includes_permissioned": null,
+      "asset_class": "auto-loans",
+      "definition": "Loan collateral for the Figure Agora transaction. S&P assigned AA to the senior notes only.",
+      "retrieved": "2026-12-22",
+      "locator": "Transaction announcement, second paragraph"
+    },
+    {
+      "id": "stock-supply",
+      "source": "birdeye",
+      "desk": "birdeye",
+      "kind": "today",
+      "metric": "market_size",
+      "value_usd": 3710000000,
+      "approx": false,
+      "point_estimate": true,
+      "horizon": null,
+      "as_of": "2026-12-05",
+      "published": "2026-12-17",
+      "scenario": null,
+      "status": "current",
+      "scope": null,
+      "includes_stablecoins": null,
+      "includes_permissioned": null,
+      "asset_class": "equities",
+      "definition": "Outstanding tokenized equities across chains at the close of the study.",
+      "retrieved": "2026-12-22",
+      "locator": "Section 2, stocks"
+    },
+    {
+      "id": "stock-ytd",
+      "source": "birdeye",
+      "desk": "birdeye",
+      "kind": "today",
+      "metric": "trading_volume",
+      "value_usd": 89800000000,
+      "approx": false,
+      "point_estimate": true,
+      "horizon": null,
+      "as_of": "2026-12-05",
+      "published": "2026-12-17",
+      "scenario": null,
+      "status": "current",
+      "scope": null,
+      "includes_stablecoins": null,
+      "includes_permissioned": null,
+      "asset_class": "equities",
+      "definition": "Cumulative spot trading of tokenized equities on decentralized exchanges from 1 Jan through 5 Dec 2026.",
+      "retrieved": "2026-12-22",
+      "locator": "Section 2, stocks"
     }
   ],
   "questions": [
@@ -2156,7 +2542,7 @@
       "desk": "rwa-xyz",
       "question": "size_today",
       "figures": [
-        "rwaxyz-distributed-today",
+        "rwaxyz-dec",
         "rwaxyz-represented-today"
       ]
     },
@@ -2210,6 +2596,20 @@
       "question": "stablecoins",
       "value": "coexist",
       "source": "gfma-digital-money"
+    },
+    {
+      "desk": "block-news",
+      "question": "size_today",
+      "figures": [
+        "block-nov"
+      ]
+    },
+    {
+      "desk": "birdeye",
+      "question": "size_today",
+      "figures": [
+        "birdeye-dec"
+      ]
     }
   ],
   "views": {
@@ -2279,6 +2679,18 @@
         "figure": "rwaxyz-represented-today",
         "label": "RWA.xyz · records",
         "scope": "represented"
+      },
+      {
+        "figure": "block-nov",
+        "label": "The Block"
+      },
+      {
+        "figure": "rwaxyz-dec",
+        "label": "RWA.xyz · Dec"
+      },
+      {
+        "figure": "birdeye-dec",
+        "label": "Birdeye"
       },
       {
         "figure": "beincrypto-core-today"
@@ -2397,6 +2809,30 @@
         ],
         "note": "26 Nov 2026 · distributed → represented",
         "definition": "$41.3B investors can hold and transfer on-chain; ~$452B more is only recorded on a ledger"
+      },
+      {
+        "figures": [
+          "block-nov"
+        ],
+        "label": "The Block",
+        "note": "30 Nov 2026",
+        "definition": "Distributed assets, up {stat:block_growth} from {fig:block-base} at year-end 2025."
+      },
+      {
+        "figures": [
+          "rwaxyz-dec"
+        ],
+        "label": "RWA.xyz · Dec",
+        "note": "21 Dec 2026",
+        "definition": "Transferable assets only. Treasury funds account for {stat:treasury_share_dec}."
+      },
+      {
+        "figures": [
+          "birdeye-dec"
+        ],
+        "label": "Birdeye",
+        "note": "5 Dec 2026",
+        "definition": "Multiple providers, excluding stablecoins. Up {stat:birdeye_growth} from {fig:birdeye-base} at year-end 2025."
       },
       {
         "figures": [
@@ -2694,6 +3130,28 @@
         "defillama-active-nov",
         "block-today"
       ]
+    },
+    {
+      "date": "2026-12-22",
+      "desk": null,
+      "change": "Treasury funds gained {stat:treasury_gain} as the transferable market added {stat:market_gain}",
+      "note": "26 Nov to 21 Dec. The December edition adds Birdeye, the St. Louis Fed and Project Harmonia. The 2030 comparison is unchanged.",
+      "sources": [
+        "rwaxyz-dashboard",
+        "rwaxyz-december",
+        "birdeye",
+        "block-brief",
+        "harmonia",
+        "stl-tokenization",
+        "sec-wisdom",
+        "sec-equiniti"
+      ],
+      "figures": [
+        "rwaxyz-dec",
+        "treasuries-dec",
+        "birdeye-dec",
+        "block-nov"
+      ]
     }
   ],
   "copy": {
@@ -2725,5 +3183,172 @@
       "highlight": "A {stat:fc_spread}× disagreement.",
       "footer": "Everyone agrees RWAs are coming. Nobody agrees how big."
     }
-  }
+  },
+  "funds": [
+    {
+      "token": "BUIDL",
+      "manager": "BlackRock",
+      "strategy": "Treasury / money market",
+      "rating": "AAA",
+      "platform": "Securitize",
+      "eligibility": "U.S. qualified purchasers",
+      "minimum_usd": null,
+      "fee": "No redemption fee",
+      "redemption": "USD wire requests have a 3 pm ET cutoff.",
+      "terms_url": "https://app.rwa.xyz/assets/BUIDL",
+      "source": "harmonia",
+      "network": "Solana",
+      "checked": "2026-12-22"
+    },
+    {
+      "token": "ULTRA",
+      "manager": "Wellington Management",
+      "strategy": "Treasury / money market",
+      "rating": "AAA",
+      "platform": "Libeara",
+      "eligibility": "Accredited or institutional investors",
+      "minimum_usd": 200000,
+      "fee": "No subscription fee",
+      "redemption": null,
+      "terms_url": "https://app.rwa.xyz/assets/ULTRA",
+      "source": "harmonia",
+      "network": "Solana",
+      "checked": "2026-12-22"
+    },
+    {
+      "token": "VBILL",
+      "manager": "VanEck",
+      "strategy": "Treasury / money market",
+      "rating": "AAA",
+      "platform": "Securitize",
+      "eligibility": "Qualified purchasers",
+      "minimum_usd": 100000,
+      "fee": "0.20% unitary fee",
+      "redemption": "Three-day initial hold. Check the 2 pm ET cutoff.",
+      "terms_url": "https://securitize.io/funds/vaneck-vbill",
+      "source": "harmonia",
+      "network": "Solana",
+      "checked": "2026-12-22"
+    },
+    {
+      "token": "SWEEP",
+      "manager": "State Street Investment Management",
+      "strategy": "Liquidity / money market",
+      "rating": "AA+",
+      "platform": "Galaxy",
+      "eligibility": "U.S. accredited or non-U.S. professional investors",
+      "minimum_usd": null,
+      "fee": null,
+      "redemption": null,
+      "terms_url": "https://app.rwa.xyz/assets/SWEEP",
+      "source": "harmonia",
+      "network": "Solana",
+      "checked": "2026-12-22"
+    },
+    {
+      "token": "STAC",
+      "manager": null,
+      "strategy": "AAA-rated loan securities",
+      "rating": "AA+",
+      "platform": "Securitize",
+      "eligibility": null,
+      "minimum_usd": null,
+      "fee": null,
+      "redemption": null,
+      "terms_url": null,
+      "source": "harmonia",
+      "network": "Solana",
+      "checked": "2026-12-22"
+    },
+    {
+      "token": "JAAA",
+      "manager": "Janus Henderson",
+      "strategy": "AAA-rated loan securities",
+      "rating": "AA+",
+      "platform": "Centrifuge",
+      "eligibility": "Non-U.S. professional investors",
+      "minimum_usd": null,
+      "fee": null,
+      "redemption": null,
+      "terms_url": "https://app.rwa.xyz/assets/JAAA",
+      "source": "harmonia",
+      "network": "Solana",
+      "checked": "2026-12-22"
+    },
+    {
+      "token": "INCOM",
+      "manager": "Wellington Management",
+      "strategy": "Diversified bonds",
+      "rating": "AA+",
+      "platform": "Libeara",
+      "eligibility": null,
+      "minimum_usd": null,
+      "fee": null,
+      "redemption": null,
+      "terms_url": null,
+      "source": "harmonia",
+      "network": "Solana",
+      "checked": "2026-12-22"
+    },
+    {
+      "token": "JTRSY",
+      "manager": "Janus Henderson",
+      "strategy": "Treasury / money market",
+      "rating": "AA",
+      "platform": "Centrifuge",
+      "eligibility": "Non-U.S. professional investors",
+      "minimum_usd": 500000,
+      "fee": "0.25% expense ratio",
+      "redemption": "Daily liquidity. Same or next business day.",
+      "terms_url": "https://app.centrifuge.io/pool/281474976710662",
+      "source": "harmonia",
+      "network": "Solana",
+      "checked": "2026-12-22"
+    },
+    {
+      "token": "SISF",
+      "manager": "Schroders",
+      "strategy": "Emerging market bonds",
+      "rating": "A",
+      "platform": "Centrifuge",
+      "eligibility": "Non-U.S. professional investors",
+      "minimum_usd": null,
+      "fee": null,
+      "redemption": null,
+      "terms_url": "https://app.rwa.xyz/assets/SISF",
+      "source": "harmonia",
+      "network": "Solana",
+      "checked": "2026-12-22"
+    },
+    {
+      "token": "HYB",
+      "manager": "New York Life Investment Management",
+      "strategy": "U.S. high-yield bonds",
+      "rating": "A-",
+      "platform": "Centrifuge",
+      "eligibility": "Non-U.S. professional investors",
+      "minimum_usd": null,
+      "fee": null,
+      "redemption": null,
+      "terms_url": "https://app.rwa.xyz/assets/HYB",
+      "source": "harmonia",
+      "network": "Solana",
+      "checked": "2026-12-22"
+    },
+    {
+      "token": "FACTR",
+      "manager": "Fundbridge Capital",
+      "strategy": "Multi-strategy",
+      "rating": "BBB+",
+      "platform": "Libeara",
+      "eligibility": null,
+      "minimum_usd": null,
+      "fee": null,
+      "redemption": null,
+      "terms_url": null,
+      "source": "harmonia",
+      "network": "Solana",
+      "checked": "2026-12-22"
+    }
+  ]
 }

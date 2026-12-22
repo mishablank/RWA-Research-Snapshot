@@ -30,6 +30,7 @@
     stocks:'A subset of transferable assets. A token can track an equity or ETF without giving its holder shareholder rights.',
     llama:'Circulating stablecoin value in dollars across tracked pegs. Coverage differs from RWA.xyz. Never add the two stablecoin estimates.'
   };
+  const breaksFor = key => Object.entries(data.breaks?.[key] || {});
   function renderReading(key) {
     const date = latest(key);
     const days = Math.floor(Date.now()/day) - Date.parse(date)/day;
@@ -41,6 +42,9 @@
     byId('provider').href = urls[key];
     byId('provider').textContent = (key === 'llama' ? 'DefiLlama' : 'RWA.xyz') + ' ↗';
     byId('meaning').textContent = views[key];
+    for (const [start, reason] of breaksFor(key)) {
+      if (date >= start) byId('meaning').append(node('small',reason));
+    }
     if (key === 'distributed' && series.treasuries[date]) {
       byId('meaning').textContent += ' About $' + Math.round(100 * series.treasuries[date] / amount(key))
         + ' in every $100 is tied to U.S. Treasury funds.';
@@ -112,7 +116,7 @@
     dates.forEach((d,i)=>{
       const x = 5 + 410*(Date.parse(d)-Date.parse(dates[0]))/(Date.parse(end)-Date.parse(dates[0])||1);
       const y = hi === lo ? 60 : 110 - (rows[d]-lo)/(hi-lo)*100;
-      const gap = !i || Date.parse(d) - Date.parse(dates[i-1]) !== day;
+      const gap = !i || data.breaks?.[key]?.[d] || Date.parse(d) - Date.parse(dates[i-1]) !== day;
       path += (gap?'M':'L') + x + ' ' + y;
       if(gap || i===dates.length-1){
         const dot = document.createElementNS(ns,'circle');
@@ -129,10 +133,14 @@
     const label=dates.length===1 ? when(end) : when(dates[0])+' – '+when(end);
     byId('period').replaceChildren(node('a',label+' ↗', urls[key]),
       dates.length===1 ? ' · 1 reading' : ' · '+dates.length+' readings · '+ format(lo)+' to '+format(hi));
+    for (const [start, reason] of breaksFor(key)) {
+      if (dates[0] < start && start <= end) byId('period').append(node('small',reason));
+    }
     byId('returns').replaceChildren();
     for (const n of [7,30,90]) {
       const from = new Date(Date.parse(end)-day*n).toISOString().slice(0,10);
-      const cell = node('div', rows[from] ? percent((rows[end]/rows[from]-1)*100) : 'No data');
+      const interrupted = breaksFor(key).some(([start])=>from < start && start <= end);
+      const cell = node('div', interrupted ? 'Series break' : rows[from] ? percent((rows[end]/rows[from]-1)*100) : 'No data');
       cell.append(node('small',n+' days'));
       byId('returns').append(cell);
     }
@@ -150,6 +158,21 @@
   }
   weeks(false);
   more.onclick=()=>weeks(more.getAttribute('aria-expanded')!=='true');
+
+  const funds = [...document.querySelectorAll('.fund')];
+  byId('fund-filter').onchange = () => {
+    const rating = byId('fund-filter').value;
+    for (const row of funds) row.hidden = rating !== 'all' && row.dataset.rating !== rating;
+    byId('fund-count').textContent = funds.filter(row=>!row.hidden).length + ' of ' + funds.length + ' funds';
+  };
+  byId('fund-expand').onclick = () => {
+    const button = byId('fund-expand');
+    const show = button.getAttribute('aria-pressed') !== 'true';
+    funds.forEach(row=>row.open=show);
+    button.setAttribute('aria-pressed', String(show));
+    button.textContent = show ? 'Collapse terms' : 'Expand all terms';
+  };
+  byId('fund-filter').onchange();
 
   const all = Object.values(figures);
   const current = all.filter(f=>f.status==='current');
